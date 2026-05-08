@@ -1,0 +1,207 @@
+{
+  "project_name": "MyMoney",
+  "app_type": "mobile_web_app",
+  "platform": "React Native (Expo)",
+  "theme_archetype": "Organic & Earthy + Apple Liquid Glass",
+  "theme_mode": "dark",
+  "design_philosophy": "Calm Finance Experience (soft, warm, calm, organized), Fast Entry UX (Open App -> Add Expense -> Save in 3-5 seconds), Minimal Cognitive Load, Friendly Finance UI.",
+  "color_palette": {
+    "primary_bg": "#4A4946",
+    "secondary_surface": "#3F3E3B",
+    "accent_cream": "#EFE8A5",
+    "income_green": "#7BE089",
+    "expense_red": "#FF8B6E",
+    "divider": "#A6A180",
+    "overlay": "rgba(0,0,0,0.55)",
+    "text": {
+      "primary": "#F9F9F8",
+      "secondary": "#EFE8A5",
+      "muted": "#A6A180"
+    },
+    "gradients": {
+      "background": ["#4A4946", "#3F3E3B"],
+      "fab_glow": ["#EFE8A5", "#A6A180"],
+      "glass_tint": "rgba(74, 73, 70, 0.4)"
+    }
+  },
+  "typography": {
+    "font_family": "Poppins",
+    "alternative_font": "Nunito",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl font-bold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "h4": "text-lg font-semibold",
+      "body": "text-base font-normal leading-relaxed",
+      "small": "text-sm font-normal",
+      "micro": "text-xs font-medium tracking-wide uppercase"
+    }
+  },
+  "spacing_and_layout": {
+    "padding_scale": [4, 8, 12, 16, 24, 32, 40, 48],
+    "border_radius": {
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 32,
+      "pill": 9999
+    },
+    "glass_blur": {
+      "intensity": 70,
+      "tint": "dark"
+    }
+  },
+  "components": {
+    "glass_card": {
+      "description": "Apple Liquid-Glass-style frosted blur cards",
+      "styles": {
+        "border_radius": 24,
+        "border_width": 1,
+        "border_color": "rgba(239, 232, 165, 0.15)",
+        "background_color": "rgba(63, 62, 59, 0.4)",
+        "blur_intensity": 70,
+        "shadow": "0px 8px 32px rgba(0, 0, 0, 0.2)"
+      },
+      "usage": "Use for dashboard summary widgets, transaction items, and analytics insights."
+    },
+    "glass_bottom_sheet": {
+      "description": "Used for Account/Category Selection and Voice Entry",
+      "styles": {
+        "border_top_radius": 32,
+        "border_top_width": 1,
+        "border_color": "rgba(239, 232, 165, 0.2)",
+        "background_color": "rgba(74, 73, 70, 0.75)",
+        "blur_intensity": 80,
+        "backdrop": "rgba(0,0,0,0.55)"
+      }
+    },
+    "fab_button": {
+      "description": "Floating Action Button with glow for Add Transaction",
+      "styles": {
+        "background_color": "#EFE8A5",
+        "icon_color": "#3F3E3B",
+        "border_radius": 9999,
+        "shadow": "0px 0px 20px rgba(239, 232, 165, 0.4)"
+      }
+    },
+    "tab_bar": {
+      "description": "Bottom navigation with frosted blur",
+      "styles": {
+        "background_color": "rgba(63, 62, 59, 0.6)",
+        "border_top_width": 1,
+        "border_color": "rgba(166, 161, 128, 0.2)",
+        "blur_intensity": 75
+      }
+    },
+    "calculator_keypad": {
+      "description": "Fast Expense/Income/Transfer Entry keypad",
+      "styles": {
+        "key_background": "rgba(255, 255, 255, 0.05)",
+        "key_border_radius": 16,
+        "key_text_color": "#F9F9F8",
+        "action_key_background": "rgba(239, 232, 165, 0.15)",
+        "action_key_text_color": "#EFE8A5"
+      }
+    },
+    "donut_chart": {
+      "library": "react-native-gifted-charts",
+      "styles": {
+        "inner_radius": "70%",
+        "radius": "100%",
+        "center_label_color": "#F9F9F8",
+        "stroke_width": 0,
+        "colors": {
+          "expense": ["#FF8B6E", "#EFE8A5", "#A6A180"],
+          "income": ["#7BE089", "#EFE8A5"]
+        }
+      }
+    }
+  },
+  "icons": {
+    "library": "lucide-react-native",
+    "stroke_width": 2,
+    "size_default": 24,
+    "categories": {
+      "food": "Utensils",
+      "transport": "Car",
+      "shopping": "ShoppingBag",
+      "salary": "Briefcase",
+      "entertainment": "Ticket",
+      "health": "HeartPulse",
+      "utilities": "Zap",
+      "voice": "Mic",
+      "analytics": "PieChart",
+      "settings": "Settings"
+    }
+  },
+  "screens": [
+    {
+      "name": "Splash",
+      "description": "Minimalist centered glass logo on warm gradient."
+    },
+    {
+      "name": "Onboarding",
+      "flow": ["Currency Selection", "Reminder Consent", "Analytics Consent", "Tutorial Slides"],
+      "description": "Glass cards showcasing app value over abstract 3D backgrounds."
+    },
+    {
+      "name": "Records Dashboard",
+      "description": "Monthly grouped transactions with hero balance card. Includes Tab Bar and FAB."
+    },
+    {
+      "name": "Add Transaction",
+      "description": "Fast entry screen. Calculator keypad, category/account selectors trigger Glass Bottom Sheets."
+    },
+    {
+      "name": "Analysis",
+      "description": "Donut Chart Analytics & Spending Breakdown, AI insights shown in glass cards."
+    },
+    {
+      "name": "Budget",
+      "description": "Category-based Budget Tracking with progress bars."
+    },
+    {
+      "name": "Accounts",
+      "description": "Multi-Account Management with Balances."
+    },
+    {
+      "name": "Categories",
+      "description": "Organize categories and icons."
+    },
+    {
+      "name": "Side Drawer",
+      "description": "Settings (Export, Backup, Delete)."
+    },
+    {
+      "name": "Voice Entry Overlay",
+      "description": "Triggered via Mic icon, glass-morphism overlay with sound wave animation."
+    }
+  ],
+  "motion_and_interaction": {
+    "library": "react-native-reanimated",
+    "micro_animations": {
+      "button_press": "Scale down to 0.95 with spring physics",
+      "bottom_sheet_enter": "Slide up with spring physics (damping: 20, stiffness: 90)",
+      "toast_notification": "Fade in and slide down from top",
+      "voice_waves": "Pulsing opacity and scale based on volume input (mocked)"
+    }
+  },
+  "testing": {
+    "requirements": "All interactive and key informational elements MUST include a data-testid attribute in kebab-case format."
+  },
+  "media": {
+    "illustrations": {
+      "splash_logo": "https://images.unsplash.com/photo-1760106403500-245be09e137e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMDNkJTIwZ2xhc3MlMjBzcGhlcmUlMjBkYXJrfGVufDB8fHx8MTc3ODI2MTM2N3ww&ixlib=rb-4.1.0&q=85",
+      "onboarding_analytics": "https://images.unsplash.com/photo-1640458240527-6f27eabe8368?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwzfHxmaW5hbmNlJTIwYW5hbHl0aWNzJTIwZGFya3xlbnwwfHx8fDE3NzgyNjEzNjh8MA&ixlib=rb-4.1.0&q=85",
+      "onboarding_tutorial": "https://images.unsplash.com/photo-1699009436048-df0b5008bef3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2OTV8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMDNkJTIwc2hhcGVzJTIwZGFyayUyMHdhcm18ZW58MHx8fHwxNzc4MjYxMzY3fDA&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "implementation_instructions": [
+    "Use expo-blur for all glassmorphism effects. Set tint='dark' or 'light' dynamically if needed, but default to 'dark' for the warm gray vibe.",
+    "For backgrounds, avoid solid colors. Use react-native-linear-gradient or expo-linear-gradient blending #4A4946 and #3F3E3B.",
+    "Ensure the calculator keypad utilizes flex space evenly and provides tactile haptic feedback on press.",
+    "For the bottom sheet, ensure the backdrop is #000000 with 0.55 opacity.",
+    "For text colors, primarily use #F9F9F8 for contrast against the warm dark grays, and #EFE8A5 (Accent Cream) for emphasized values.",
+    "Data entry must be fast. The Add Transaction screen should default to numeric keypad immediately open."
+  ]
+}
