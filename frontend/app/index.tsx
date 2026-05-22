@@ -39,7 +39,6 @@ export default function Splash() {
         </Animated.View>
         <Animated.View style={[tStyle, { alignItems: 'center', marginTop: 28 }]}>
           <Text style={[styles.title, { color: colors.primary }]}>Myfin</Text>
-          <Text style={[styles.tagline, { color: colors.textMuted }]}>Luxury expense tracking</Text>
         </Animated.View>
       </View>
     </GlassBackground>
@@ -51,5 +50,4 @@ const styles = StyleSheet.create({
   logoWrap: { padding: 24 },
   logoInner: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 36, ...FONT.headingBold, letterSpacing: 0.5 },
-  tagline: { fontSize: 15, ...FONT.body, marginTop: 8 },
 });
