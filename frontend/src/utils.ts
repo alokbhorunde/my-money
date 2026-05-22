@@ -21,9 +21,12 @@ export const CURRENCIES: { code: string; symbol: string; name: string }[] = [
   { code: 'THB', symbol: '฿', name: 'Thai Baht' },
 ];
 
-export function formatMoney(symbol: string, amount: number, signed = false) {
+export function formatMoney(symbol: string, amount: number, signed = false, noDecimals = false) {
   const sign = signed && amount > 0 ? '+' : amount < 0 ? '-' : '';
-  const v = Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const opts: Intl.NumberFormatOptions = noDecimals 
+    ? { maximumFractionDigits: 0 } 
+    : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  const v = Math.abs(amount).toLocaleString(undefined, opts);
   return `${sign}${symbol}${v}`;
 }
 

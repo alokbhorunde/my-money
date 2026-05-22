@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "MyMoney",
+    "name": "Myfin",
     "slug": "mymoney",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/AppIcons/appstore.png",
     "scheme": "mymoney",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -15,12 +15,19 @@
       }
     },
     "android": {
+      "package": "com.myfin.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/AppIcons/appstore.png",
         "backgroundColor": "#4A4946"
       },
       "edgeToEdgeEnabled": true,
-      "permissions": ["RECORD_AUDIO"]
+      "permissions": [
+        "RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -41,12 +48,26 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow MyMoney to access your microphone for voice expense entry."
+          "microphonePermission": "Allow Myfin to access your microphone for voice expense entry."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/AppIcons/appstore.png",
+          "color": "#4A4946"
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3fe36797-1386-4b55-a464-dcead4e5141b"
+      }
+    },
+    "owner": "alokbhorunde"
   }
 }

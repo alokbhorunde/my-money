@@ -2,15 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Check, ArrowRight } from 'lucide-react-native';
+import { Check, ArrowRight } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
-import { COLORS, RADIUS, SPACE } from '../../src/theme';
+import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { CURRENCIES } from '../../src/utils';
 import { getSettings, patchSettings } from '../../src/storage';
+import { useTheme } from '../../src/ThemeContext';
 
 export default function CurrencyScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const [code, setCode] = useState('USD');
 
   useEffect(() => { getSettings().then((s) => setCode(s.currency)); }, []);
@@ -25,16 +27,16 @@ export default function CurrencyScreen() {
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <Text style={styles.kicker}>Welcome</Text>
-          <Text style={styles.title}>Choose your currency</Text>
-          <Text style={styles.sub}>You can change this later in settings.</Text>
+          <Text style={[styles.kicker, { color: colors.primary }]}>Welcome</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Choose your currency</Text>
+          <Text style={[styles.sub, { color: colors.textMuted }]}>You can change this later in settings.</Text>
         </View>
 
         <GlassCard style={styles.list} radius={RADIUS.xl}>
           <FlatList
             data={CURRENCIES}
             keyExtractor={(i) => i.code}
-            ItemSeparatorComponent={() => <View style={styles.sep} />}
+            ItemSeparatorComponent={() => <View style={[styles.sep, { backgroundColor: colors.glassBorder }]} />}
             renderItem={({ item }) => {
               const active = item.code === code;
               return (
@@ -44,12 +46,12 @@ export default function CurrencyScreen() {
                   style={styles.row}
                   activeOpacity={0.7}
                 >
-                  <Text style={styles.symbol}>{item.symbol}</Text>
+                  <Text style={[styles.symbol, { color: colors.primary }]}>{item.symbol}</Text>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{item.name}</Text>
-                    <Text style={styles.code}>{item.code}</Text>
+                    <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>
+                    <Text style={[styles.code, { color: colors.textDim }]}>{item.code}</Text>
                   </View>
-                  {active && <Check size={20} color={COLORS.cream} />}
+                  {active && <Check size={24} color={colors.primary} />}
                 </TouchableOpacity>
               );
             }}
@@ -57,9 +59,9 @@ export default function CurrencyScreen() {
         </GlassCard>
 
         <View style={styles.footer}>
-          <TouchableOpacity testID="onboarding-currency-next" onPress={next} style={styles.cta} activeOpacity={0.85}>
-            <Text style={styles.ctaText}>Next</Text>
-            <ArrowRight size={20} color="#3F3E3B" />
+          <TouchableOpacity testID="onboarding-currency-next" onPress={next} style={[styles.cta, { backgroundColor: colors.primary, shadowColor: isDark ? colors.primary : 'rgba(0,0,0,0.3)' }]} activeOpacity={0.85}>
+            <Text style={[styles.ctaText, { color: isDark ? colors.bgDeep : colors.bg }]}>Next</Text>
+            <ArrowRight size={20} color={isDark ? colors.bgDeep : colors.bg} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -68,30 +70,29 @@ export default function CurrencyScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.lg, paddingBottom: SPACE.md },
-  kicker: { color: COLORS.cream, fontSize: 13, letterSpacing: 1.4, fontWeight: '600' },
-  title: { color: COLORS.text, fontSize: 30, fontWeight: '700', marginTop: 4 },
-  sub: { color: COLORS.textMuted, fontSize: 14, marginTop: 6 },
+  header: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.xl, paddingBottom: SPACE.md },
+  kicker: { fontSize: 13, letterSpacing: 1.4, ...FONT.bold, textTransform: 'uppercase' },
+  title: { fontSize: 30, ...FONT.headingBold, marginTop: 8 },
+  sub: { fontSize: 16, ...FONT.body, marginTop: 8 },
   list: { flex: 1, marginHorizontal: SPACE.lg, marginTop: SPACE.md, padding: SPACE.xs },
-  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACE.md, paddingVertical: 14, gap: 14 },
-  symbol: { color: COLORS.cream, fontSize: 22, fontWeight: '700', width: 36, textAlign: 'center' },
-  name: { color: COLORS.text, fontSize: 16, fontWeight: '500' },
-  code: { color: COLORS.textDim, fontSize: 12, marginTop: 2 },
-  sep: { height: 1, backgroundColor: 'rgba(166,161,128,0.18)', marginHorizontal: SPACE.md },
-  footer: { padding: SPACE.lg },
+  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACE.md, paddingVertical: 16, gap: 14 },
+  symbol: { fontSize: 24, ...FONT.bold, width: 44, textAlign: 'center' },
+  name: { fontSize: 18, ...FONT.semibold },
+  code: { fontSize: 14, ...FONT.body, marginTop: 2 },
+  sep: { height: 1, marginHorizontal: SPACE.md },
+  footer: { padding: SPACE.xl },
   cta: {
-    backgroundColor: COLORS.cream,
     borderRadius: RADIUS.pill,
     paddingVertical: 16,
     paddingHorizontal: 28,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    shadowColor: COLORS.cream,
-    shadowOpacity: 0.4,
-    shadowRadius: 18,
+    gap: 10,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
   },
-  ctaText: { color: '#3F3E3B', fontSize: 16, fontWeight: '700' },
+  ctaText: { fontSize: 18, ...FONT.bold },
 });

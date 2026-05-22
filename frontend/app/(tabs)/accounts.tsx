@@ -2,16 +2,18 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Plus, MoreHorizontal } from 'lucide-react-native';
+import { ArrowLeft, Plus, MoreHorizontal } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
-import { COLORS, RADIUS, SPACE } from '../../src/theme';
+import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Account, Transaction, getAccounts, getSettings, getTransactions, saveAccounts, Settings } from '../../src/storage';
 import { formatMoney } from '../../src/utils';
+import { useTheme } from '../../src/ThemeContext';
 
 export default function AccountsScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -59,14 +61,17 @@ export default function AccountsScreen() {
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <View style={styles.header}>
-          <Text style={styles.title}>Accounts</Text>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <ArrowLeft size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <Text style={[styles.title, { color: colors.primary }]}>Accounts</Text>
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingBottom: 140, paddingHorizontal: SPACE.lg }}>
-          <GlassCard style={styles.summary} radius={RADIUS.xl}>
-            <Text style={styles.sumLabel}>Total Balance</Text>
-            <Text style={[styles.sumVal, { color: total >= 0 ? COLORS.cream : COLORS.red }]}>{formatMoney(sym, total, true)}</Text>
-            <Text style={styles.sumSub}>{accounts.length} account{accounts.length === 1 ? '' : 's'}</Text>
+        <ScrollView contentContainerStyle={{ paddingBottom: 160, paddingHorizontal: SPACE.lg }} showsVerticalScrollIndicator={false}>
+          <GlassCard style={styles.summary} radius={RADIUS.xl} strong>
+            <Text style={[styles.sumLabel, { color: colors.textDim }]}>Total Balance</Text>
+            <Text style={[styles.sumVal, { color: total >= 0 ? colors.primary : colors.red }]} numberOfLines={1} adjustsFontSizeToFit>{formatMoney(sym, total, true)}</Text>
+            <Text style={[styles.sumSub, { color: colors.textMuted }]}>{accounts.length} account{accounts.length === 1 ? '' : 's'}</Text>
           </GlassCard>
 
           {accounts.map((a) => {
@@ -74,22 +79,22 @@ export default function AccountsScreen() {
             return (
               <GlassCard key={a.id} style={styles.row} radius={RADIUS.lg}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <IconCircle iconKey={a.iconKey} size={52} iconSize={24} />
+                  <IconCircle iconKey={a.iconKey} size={44} iconSize={20} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.rowName}>{a.name}</Text>
-                    <Text style={[styles.rowBal, { color: bal >= 0 ? COLORS.text : COLORS.red }]}>{formatMoney(sym, bal, true)}</Text>
+                    <Text style={[styles.rowName, { color: colors.text }]}>{a.name}</Text>
+                    <Text style={[styles.rowBal, { color: bal >= 0 ? colors.text : colors.red }]}>{formatMoney(sym, bal, true)}</Text>
                   </View>
                   <TouchableOpacity testID={`account-more-${a.id}`} onPress={() => onMore(a)} style={styles.moreBtn}>
-                    <MoreHorizontal size={20} color={COLORS.textMuted} />
+                    <MoreHorizontal size={22} color={colors.textMuted} />
                   </TouchableOpacity>
                 </View>
               </GlassCard>
             );
           })}
 
-          <TouchableOpacity testID="add-account-btn" style={styles.addBtn} onPress={() => router.push('/account-edit')} activeOpacity={0.85}>
-            <Plus size={20} color={COLORS.cream} />
-            <Text style={styles.addText}>Add new account</Text>
+          <TouchableOpacity testID="add-account-btn" style={[styles.addBtn, { borderColor: colors.glassBorder, backgroundColor: colors.keyAction }]} onPress={() => router.push('/account-edit')} activeOpacity={0.85}>
+            <Plus size={20} color={colors.primary} />
+            <Text style={[styles.addText, { color: colors.primary }]}>Add new account</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -98,20 +103,21 @@ export default function AccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: SPACE.lg, paddingTop: 6, paddingBottom: SPACE.xs },
-  title: { color: COLORS.cream, fontSize: 24, fontWeight: '700' },
-  summary: { padding: SPACE.lg, marginVertical: SPACE.md },
-  sumLabel: { color: COLORS.textDim, fontSize: 12, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' },
-  sumVal: { fontSize: 30, fontWeight: '700', marginTop: 6 },
-  sumSub: { color: COLORS.textMuted, fontSize: 13, marginTop: 4 },
-  row: { padding: SPACE.md, marginBottom: 10 },
-  rowName: { color: COLORS.text, fontSize: 15, fontWeight: '600' },
-  rowBal: { fontSize: 14, marginTop: 4, fontWeight: '700' },
-  moreBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: SPACE.lg, paddingTop: 12, paddingBottom: 16 },
+  backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
+  title: { fontSize: 22, ...FONT.headingBold },
+  summary: { padding: SPACE.lg, marginBottom: SPACE.md },
+  sumLabel: { fontSize: 11, ...FONT.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
+  sumVal: { fontSize: 28, ...FONT.headingBold, marginTop: 8 },
+  sumSub: { fontSize: 14, ...FONT.body, marginTop: 4 },
+  row: { padding: SPACE.sm, marginBottom: 10 },
+  rowName: { fontSize: 15, ...FONT.semibold },
+  rowBal: { fontSize: 15, marginTop: 4, ...FONT.bold },
+  moreBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   addBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    paddingVertical: 16, marginTop: SPACE.sm, borderRadius: RADIUS.lg,
-    borderWidth: 1, borderColor: COLORS.glassBorder, backgroundColor: 'rgba(239,232,165,0.08)',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
+    paddingVertical: 14, marginTop: SPACE.sm, borderRadius: RADIUS.lg,
+    borderWidth: 1,
   },
-  addText: { color: COLORS.cream, fontSize: 15, fontWeight: '700' },
+  addText: { fontSize: 15, ...FONT.bold },
 });

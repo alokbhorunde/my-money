@@ -36,6 +36,7 @@ export interface Settings {
   reminderEnabled: boolean;
   analyticsEnabled: boolean;
   onboarded: boolean;
+  themePreference: 'system' | 'light' | 'dark';
 }
 
 const KEYS = {
@@ -54,6 +55,7 @@ const DEFAULT_SETTINGS: Settings = {
   reminderEnabled: false,
   analyticsEnabled: true,
   onboarded: false,
+  themePreference: 'system',
 };
 
 const DEFAULT_ACCOUNTS: Account[] = [
@@ -135,6 +137,20 @@ export async function addTransaction(tx: Omit<Transaction, 'id' | 'createdAt'>) 
   const t: Transaction = { ...tx, id: uid(), createdAt: new Date().toISOString() };
   await saveTransactions([t, ...all]);
   return t;
+}
+export async function getTransaction(id: string): Promise<Transaction | undefined> {
+  const all = await getTransactions();
+  return all.find((t) => t.id === id);
+}
+export async function updateTransaction(id: string, updates: Omit<Transaction, 'id' | 'createdAt'>) {
+  const all = await getTransactions();
+  const idx = all.findIndex((t) => t.id === id);
+  if (idx >= 0) {
+    all[idx] = { ...all[idx], ...updates };
+    await saveTransactions(all);
+    return all[idx];
+  }
+  throw new Error('Transaction not found');
 }
 export async function deleteTransaction(id: string) {
   const all = await getTransactions();

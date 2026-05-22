@@ -2,15 +2,17 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Plus, MoreHorizontal } from 'lucide-react-native';
+import { ArrowLeft, MoreHorizontal } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
-import { COLORS, RADIUS, SPACE } from '../../src/theme';
+import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Category, getCategories, saveCategories } from '../../src/storage';
+import { useTheme } from '../../src/ThemeContext';
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const [cats, setCats] = useState<Category[]>([]);
 
   const load = useCallback(async () => { setCats(await getCategories()); }, []);
@@ -33,13 +35,15 @@ export default function CategoriesScreen() {
   const income = cats.filter((c) => c.type === 'income');
 
   function renderRow(c: Category) {
+    const isExp = c.type === 'expense';
+    const cColor = isExp ? colors.red : colors.income;
     return (
       <GlassCard key={c.id} style={styles.row} radius={RADIUS.lg}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconCircle iconKey={c.iconKey} size={42} color={c.type === 'expense' ? COLORS.red : COLORS.green} bg={`${c.type === 'expense' ? COLORS.red : COLORS.green}1F`} />
-          <Text style={[styles.rowName, { flex: 1 }]}>{c.name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <IconCircle iconKey={c.iconKey} size={44} color={cColor} bg={`${cColor}15`} iconSize={20} />
+          <Text style={[styles.rowName, { color: colors.text }]}>{c.name}</Text>
           <TouchableOpacity testID={`category-more-${c.id}`} onPress={() => onMore(c)} style={styles.moreBtn}>
-            <MoreHorizontal size={20} color={COLORS.textMuted} />
+            <MoreHorizontal size={22} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
       </GlassCard>
@@ -50,38 +54,33 @@ export default function CategoriesScreen() {
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <View style={styles.header}>
-          <Text style={styles.title}>Categories</Text>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <ArrowLeft size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <Text style={[styles.title, { color: colors.primary }]}>Categories</Text>
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingBottom: 160, paddingHorizontal: SPACE.lg }}>
-          <Text style={styles.section}>Expense</Text>
+        <ScrollView contentContainerStyle={{ paddingBottom: 160, paddingHorizontal: SPACE.lg }} showsVerticalScrollIndicator={false}>
+          <Text style={[styles.section, { color: colors.textMuted }]}>Expense</Text>
           {expense.map(renderRow)}
-          {expense.length === 0 && <Text style={styles.empty}>No expense categories</Text>}
+          {expense.length === 0 && <Text style={[styles.empty, { color: colors.textDim }]}>No expense categories</Text>}
 
-          <Text style={[styles.section, { marginTop: 18 }]}>Income</Text>
+          <Text style={[styles.section, { color: colors.textMuted, marginTop: 20 }]}>Income</Text>
           {income.map(renderRow)}
-          {income.length === 0 && <Text style={styles.empty}>No income categories</Text>}
+          {income.length === 0 && <Text style={[styles.empty, { color: colors.textDim }]}>No income categories</Text>}
         </ScrollView>
-
-        <TouchableOpacity testID="add-category-fab" style={styles.fab} onPress={() => router.push('/category-edit')} activeOpacity={0.9}>
-          <Plus size={26} color="#3F3E3B" />
-        </TouchableOpacity>
       </SafeAreaView>
     </GlassBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: SPACE.lg, paddingTop: 6, paddingBottom: SPACE.sm },
-  title: { color: COLORS.cream, fontSize: 24, fontWeight: '700' },
-  section: { color: COLORS.textMuted, fontSize: 12, letterSpacing: 1.4, fontWeight: '700', textTransform: 'uppercase', marginVertical: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: SPACE.lg, paddingTop: 12, paddingBottom: 16 },
+  backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
+  title: { fontSize: 22, ...FONT.headingBold },
+  section: { fontSize: 12, letterSpacing: 1.2, ...FONT.bold, textTransform: 'uppercase', marginVertical: 12, marginLeft: 4 },
   row: { padding: SPACE.sm, marginBottom: 10 },
-  rowName: { color: COLORS.text, fontSize: 15, fontWeight: '600' },
-  moreBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  empty: { color: COLORS.textDim, paddingVertical: 8 },
-  fab: {
-    position: 'absolute', right: 22, bottom: 96,
-    width: 60, height: 60, borderRadius: 30, backgroundColor: COLORS.cream, alignItems: 'center', justifyContent: 'center',
-    shadowColor: COLORS.cream, shadowOpacity: 0.55, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 10,
-  },
+  rowName: { flex: 1, fontSize: 15, ...FONT.semibold },
+  moreBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  empty: { paddingVertical: 8, fontSize: 14, ...FONT.body, marginLeft: 4 },
 });

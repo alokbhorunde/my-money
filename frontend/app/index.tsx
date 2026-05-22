@@ -2,14 +2,16 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, withSpring } from 'react-native-reanimated';
-import { Wallet } from 'lucide-react-native';
 import GlassBackground from '../src/components/GlassBackground';
 import GlassCard from '../src/components/GlassCard';
-import { COLORS, RADIUS } from '../src/theme';
+import Logo from '../src/components/Logo';
+import { RADIUS, FONT } from '../src/theme';
 import { getSettings } from '../src/storage';
+import { useTheme } from '../src/ThemeContext';
 
 export default function Splash() {
   const router = useRouter();
+  const { colors } = useTheme();
   const scale = useSharedValue(0.85);
   const opacity = useSharedValue(0);
 
@@ -32,14 +34,12 @@ export default function Splash() {
       <View style={styles.center} testID="splash-screen">
         <Animated.View style={[aStyle]}>
           <GlassCard style={styles.logoWrap} radius={RADIUS.xl} intensity={70}>
-            <View style={styles.logoInner}>
-              <Wallet size={56} color={COLORS.cream} strokeWidth={1.6} />
-            </View>
+            <Logo size={80} style={{ borderRadius: 20, overflow: 'hidden' }} />
           </GlassCard>
         </Animated.View>
         <Animated.View style={[tStyle, { alignItems: 'center', marginTop: 28 }]}>
-          <Text style={styles.title}>MyMoney</Text>
-          <Text style={styles.tagline}>Calm, cozy expense tracking</Text>
+          <Text style={[styles.title, { color: colors.primary }]}>Myfin</Text>
+          <Text style={[styles.tagline, { color: colors.textMuted }]}>Luxury expense tracking</Text>
         </Animated.View>
       </View>
     </GlassBackground>
@@ -48,8 +48,8 @@ export default function Splash() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  logoWrap: { padding: 28 },
-  logoInner: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
-  title: { color: COLORS.text, fontSize: 38, fontWeight: '700', letterSpacing: 0.5 },
-  tagline: { color: COLORS.textMuted, fontSize: 14, marginTop: 6 },
+  logoWrap: { padding: 24 },
+  logoInner: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 36, ...FONT.headingBold, letterSpacing: 0.5 },
+  tagline: { fontSize: 15, ...FONT.body, marginTop: 8 },
 });

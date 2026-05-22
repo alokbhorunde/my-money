@@ -1,222 +1,437 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react-native';
-import { PieChart } from 'react-native-gifted-charts';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { ArrowLeft, ChevronLeft, ChevronRight, ChevronDown, PieChart as PieChartIcon, TrendingDown, TrendingUp, SlidersHorizontal, Target } from '../../src/components/SmoothIcons';
+import { PieChart, BarChart, LineChart } from 'react-native-gifted-charts';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
-import { COLORS, RADIUS, SPACE } from '../../src/theme';
-import { Category, Transaction, getCategories, getSettings, getTransactions, Settings } from '../../src/storage';
+import { RADIUS, SPACE, FONT } from '../../src/theme';
+import { Account, Category, Transaction, getAccounts, getCategories, getSettings, getTransactions, Settings } from '../../src/storage';
 import { formatMoney, isSameMonth, monthLabel, shiftMonth } from '../../src/utils';
-import { getInsights } from '../../src/api';
+import { useTheme } from '../../src/ThemeContext';
 
-const SLICE_COLORS = ['#FF8B6E', '#EFE8A5', '#7BE089', '#A6A180', '#F5BE82', '#C7B991', '#9CC8A6', '#D9A18A'];
+const SW = Dimensions.get('window').width;
+const CHART_W = SW - SPACE.lg * 2 - SPACE.md * 2 - 16;
+
+const DARK_EXP_COLORS = ['#D96B5F','#E4A87C','#B8B2A7','#7A6B80','#A98D71','#5E7B7A','#8C9B88','#C4816F'];
+const LIGHT_EXP_COLORS = ['#C85A50','#D3915A','#A39E93','#66596A','#9B8164','#476361','#7D8C7A','#B37060'];
+const DARK_INC_COLORS = ['#4FA27D','#2F7D5A','#6BBF96','#3A9B70','#8CC9A8','#5E9B80','#72B890','#9AD4B5'];
+const LIGHT_INC_COLORS = ['#3A8B66','#1A5C40','#5AAA82','#2D8060','#78B89A','#4D8A6E','#62A880','#8AC4A4'];
+
+type Section = 'overview' | 'flow' | 'calendar' | 'accounts';
 
 export default function AnalysisScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
   const [month, setMonth] = useState(new Date());
-  const [tab, setTab] = useState<'expense' | 'income'>('expense');
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [insights, setInsights] = useState<{ summary: string; tips: string[] } | null>(null);
-  const [loadingInsights, setLoadingInsights] = useState(false);
+  const [tab, setTab] = useState<'expense'|'income'>('expense');
+  const [section, setSection] = useState<Section>('overview');
+  const [tx, setTx] = useState<Transaction[]>([]);
+  const [cats, setCats] = useState<Category[]>([]);
+  const [accs, setAccs] = useState<Account[]>([]);
+  const [settings, setSettings] = useState<Settings|null>(null);
 
   const load = useCallback(async () => {
-    const [t, c, s] = await Promise.all([getTransactions(), getCategories(), getSettings()]);
-    setTransactions(t); setCategories(c); setSettings(s);
+    const [t,c,a,s] = await Promise.all([getTransactions(),getCategories(),getAccounts(),getSettings()]);
+    setTx(t); setCats(c); setAccs(a); setSettings(s);
   }, []);
-  useFocusEffect(useCallback(() => { load(); setInsights(null); }, [load]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const sym = settings?.currencySymbol ?? '$';
-  const monthTx = useMemo(() => transactions.filter((t) => isSameMonth(t.date, month)), [transactions, month]);
+  const sliceColors = tab === 'income'
+    ? (isDark ? DARK_INC_COLORS : LIGHT_INC_COLORS)
+    : (isDark ? DARK_EXP_COLORS : LIGHT_EXP_COLORS);
+  const monthTx = useMemo(() => tx.filter(t => isSameMonth(t.date, month)), [tx, month]);
 
+  const totals = useMemo(() => {
+    let inc=0,exp=0;
+    for (const t of monthTx) { if(t.type==='income') inc+=t.amount; else if(t.type==='expense') exp+=t.amount; }
+    return { inc, exp, total: inc-exp };
+  }, [monthTx]);
+
+  // Category breakdown
   const breakdown = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const t of monthTx) {
-      if (t.type !== tab) continue;
-      const key = t.categoryId || 'unknown';
-      map.set(key, (map.get(key) || 0) + t.amount);
+    const map = new Map<string,number>();
+    for (const t of monthTx) { if(t.type!==tab) continue; map.set(t.categoryId||'x',(map.get(t.categoryId||'x')||0)+t.amount); }
+    return Array.from(map.entries()).map(([id,amount]) => {
+      const c = cats.find(x=>x.id===id);
+      return { id, name: c?.name||'Other', iconKey: c?.iconKey||'circle', amount };
+    }).sort((a,b)=>b.amount-a.amount);
+  }, [monthTx, tab, cats]);
+  const catTotal = breakdown.reduce((a,b) => a+b.amount, 0);
+
+  // Daily flow data
+  const dailyFlow = useMemo(() => {
+    const y = month.getFullYear(), m = month.getMonth();
+    const days = new Date(y, m+1, 0).getDate();
+    const arr: {value:number;label:string;dataPointText?:string}[] = [];
+    for (let d=1; d<=days; d++) {
+      const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      let sum = 0;
+      for (const t of monthTx) { if(t.date.startsWith(key) && t.type===tab) sum+=t.amount; }
+      arr.push({ value: sum, label: d%7===1?`${d}`:'' });
     }
-    const arr = Array.from(map.entries()).map(([id, amount]) => {
-      const cat = categories.find((c) => c.id === id);
-      return { id, name: cat?.name || 'Other', iconKey: cat?.iconKey || 'circle', amount };
-    });
-    arr.sort((a, b) => b.amount - a.amount);
     return arr;
-  }, [monthTx, tab, categories]);
+  }, [monthTx, month, tab]);
 
-  const total = breakdown.reduce((acc, b) => acc + b.amount, 0);
-
-  const pie = useMemo(() => breakdown.slice(0, 8).map((b, i) => ({ value: b.amount, color: SLICE_COLORS[i % SLICE_COLORS.length] })), [breakdown]);
-
-  async function fetchInsights() {
-    if (!settings) return;
-    setLoadingInsights(true);
-    try {
-      const expTotal = monthTx.filter((t) => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
-      const incTotal = monthTx.filter((t) => t.type === 'income').reduce((a, t) => a + t.amount, 0);
-      const top = breakdown.slice(0, 5).map((b) => ({ name: b.name, amount: b.amount }));
-      const r = await getInsights({
-        month_label: monthLabel(month),
-        currency: settings.currency,
-        expense_total: expTotal,
-        income_total: incTotal,
-        top_expense_categories: top,
-        transaction_count: monthTx.length,
-      });
-      setInsights(r);
-    } catch (e) {
-      setInsights({ summary: 'Could not load insights right now.', tips: [] });
-    } finally {
-      setLoadingInsights(false);
+  // Calendar heatmap
+  const calData = useMemo(() => {
+    const y = month.getFullYear(), m = month.getMonth();
+    const days = new Date(y,m+1,0).getDate();
+    const firstDay = new Date(y,m,1).getDay();
+    const map = new Map<number,number>();
+    let maxVal = 0;
+    for (const t of monthTx) {
+      if(t.type!==tab) continue;
+      const d = new Date(t.date).getDate();
+      map.set(d, (map.get(d)||0)+t.amount);
+      if((map.get(d)||0)>maxVal) maxVal=map.get(d)||0;
     }
-  }
+    return { days, firstDay, map, maxVal };
+  }, [monthTx, month, tab]);
+
+  // Account analysis
+  const accData = useMemo(() => {
+    return accs.map(a => {
+      let exp=0, inc=0;
+      for(const t of monthTx) {
+        if(t.accountId===a.id) { if(t.type==='expense') exp+=t.amount; else if(t.type==='income') inc+=t.amount; }
+      }
+      return { ...a, exp, inc };
+    });
+  }, [monthTx, accs]);
+
+  const sections: {key:Section;label:string}[] = [
+    {key:'overview',label:`${tab==='expense'?'EXPENSE':'INCOME'} OVERVIEW`},
+    {key:'flow',label:`${tab==='expense'?'EXPENSE':'INCOME'} FLOW`},
+    {key:'calendar',label:'CALENDAR'},
+    {key:'accounts',label:'ACCOUNT ANALYSIS'},
+  ];
+
+  const flowColor = tab==='expense' ? colors.red : colors.income;
+  const maxFlow = Math.max(...dailyFlow.map(d=>d.value), 1);
 
   return (
     <GlassBackground>
-      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Analysis</Text>
+      <SafeAreaView style={{flex:1}} edges={['top']}>
+        <View style={s.header}>
+          <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
+            <ArrowLeft size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <Text style={[s.title,{color:colors.primary}]}>Analysis</Text>
         </View>
 
-        <GlassCard style={styles.monthBar} radius={RADIUS.pill}>
-          <View style={styles.monthRow}>
-            <TouchableOpacity testID="ana-prev" onPress={() => setMonth(shiftMonth(month, -1))} style={styles.iconBtn}>
-              <ChevronLeft size={20} color={COLORS.cream} />
-            </TouchableOpacity>
-            <Text style={styles.monthText}>{monthLabel(month)}</Text>
-            <TouchableOpacity testID="ana-next" onPress={() => setMonth(shiftMonth(month, 1))} style={styles.iconBtn}>
-              <ChevronRight size={20} color={COLORS.cream} />
-            </TouchableOpacity>
+        <View style={{paddingHorizontal:SPACE.lg,marginBottom:SPACE.sm,flexDirection:'row',alignItems:'center',gap:10}}>
+          <GlassCard radius={RADIUS.pill} intensity={60} style={{padding:6,flex:1}}>
+            <View style={s.monthRow}>
+              <TouchableOpacity onPress={()=>setMonth(shiftMonth(month,-1))} style={[s.iconBtn,{backgroundColor:colors.keyAction}]}><ChevronLeft size={18} color={colors.primary}/></TouchableOpacity>
+              <Text style={[s.monthText,{color:colors.text}]}>{monthLabel(month)}</Text>
+              <TouchableOpacity onPress={()=>setMonth(shiftMonth(month,1))} style={[s.iconBtn,{backgroundColor:colors.keyAction}]}><ChevronRight size={18} color={colors.primary}/></TouchableOpacity>
+            </View>
+          </GlassCard>
+          <TouchableOpacity onPress={() => router.push('/budgets')} style={[s.filterBtn,{backgroundColor:colors.keyAction,borderColor:colors.glassBorder}]} activeOpacity={0.8}>
+            <Target size={18} color={colors.primary}/>
+          </TouchableOpacity>
+        </View>
+
+        {/* Summary strip */}
+        <GlassCard style={s.summaryCard} radius={RADIUS.lg}>
+          <View style={s.summaryRow}>
+            <View style={s.summaryCol}>
+              <Text style={[s.sumLabel,{color:colors.textMuted}]}>EXPENSE</Text>
+              <Text style={[s.sumVal,{color:colors.red}]} numberOfLines={1}>{formatMoney(sym,totals.exp,false,true)}</Text>
+            </View>
+            <View style={[s.divider,{backgroundColor:colors.glassBorder}]}/>
+            <View style={s.summaryCol}>
+              <Text style={[s.sumLabel,{color:colors.textMuted}]}>INCOME</Text>
+              <Text style={[s.sumVal,{color:colors.income}]} numberOfLines={1}>{formatMoney(sym,totals.inc,false,true)}</Text>
+            </View>
+            <View style={[s.divider,{backgroundColor:colors.glassBorder}]}/>
+            <View style={s.summaryCol}>
+              <Text style={[s.sumLabel,{color:colors.textMuted}]}>TOTAL</Text>
+              <Text style={[s.sumVal,{color:totals.total>=0?colors.income:colors.red}]} numberOfLines={1}>{formatMoney(sym,totals.total,true,true)}</Text>
+            </View>
           </View>
         </GlassCard>
 
-        <ScrollView contentContainerStyle={{ paddingBottom: 140, paddingHorizontal: SPACE.lg }}>
-          <GlassCard style={styles.tabsCard} radius={RADIUS.pill}>
-            <View style={styles.tabsRow}>
-              {(['expense', 'income'] as const).map((k) => (
-                <TouchableOpacity
-                  key={k}
-                  testID={`ana-tab-${k}`}
-                  onPress={() => setTab(k)}
-                  style={[styles.tabBtn, tab === k && styles.tabBtnActive]}
-                  activeOpacity={0.85}
-                >
-                  <Text style={[styles.tabText, tab === k && styles.tabTextActive]}>{k === 'expense' ? 'Expense' : 'Income'}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </GlassCard>
+        <ScrollView contentContainerStyle={{paddingBottom:160,paddingHorizontal:SPACE.lg}} showsVerticalScrollIndicator={false}>
+          {/* Section picker */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginBottom:SPACE.md}} contentContainerStyle={{gap:8}}>
+            {sections.map(sec => (
+              <TouchableOpacity key={sec.key} onPress={()=>setSection(sec.key)} activeOpacity={0.8}
+                style={[s.secPill,{backgroundColor:section===sec.key?colors.keyAction:'transparent',borderColor:section===sec.key?colors.green+'40':colors.glassBorder}]}>
+                <ChevronDown size={14} color={section===sec.key?colors.primary:colors.textDim}/>
+                <Text style={[s.secPillText,{color:section===sec.key?colors.primary:colors.textDim}]}>{sec.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
 
-          <GlassCard style={styles.chartCard} radius={RADIUS.xl}>
-            {breakdown.length === 0 ? (
-              <View style={{ alignItems: 'center', padding: 20 }}>
-                <Text style={styles.emptyT}>No {tab} data</Text>
-                <Text style={styles.emptyS}>Add some {tab} transactions to see analytics.</Text>
-              </View>
-            ) : (
-              <View style={{ alignItems: 'center', paddingVertical: 12 }}>
-                <PieChart
-                  data={pie}
-                  donut
-                  radius={110}
-                  innerRadius={75}
-                  innerCircleColor={'rgba(63,62,59,0.6)'}
-                  centerLabelComponent={() => (
-                    <View style={{ alignItems: 'center' }}>
-                      <Text style={styles.centerLabel}>{tab === 'expense' ? 'Spent' : 'Earned'}</Text>
-                      <Text style={styles.centerVal}>{formatMoney(sym, total)}</Text>
-                    </View>
-                  )}
-                />
-              </View>
-            )}
-          </GlassCard>
-
-          {/* Insights */}
-          <GlassCard style={styles.insightCard} radius={RADIUS.xl}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Sparkles size={18} color={COLORS.cream} />
-              <Text style={styles.insightTitle}>Smart Insights</Text>
-            </View>
-            {loadingInsights ? (
-              <ActivityIndicator color={COLORS.cream} />
-            ) : insights ? (
-              <View>
-                <Text style={styles.insightSummary}>{insights.summary}</Text>
-                {insights.tips.map((t, i) => (
-                  <View key={i} style={styles.tipRow}>
-                    <View style={styles.tipDot} />
-                    <Text style={styles.tipText}>{t}</Text>
-                  </View>
+          {/* Expense/Income toggle */}
+          {section !== 'accounts' && (
+            <GlassCard style={s.tabsCard} radius={RADIUS.pill}>
+              <View style={s.tabsRow}>
+                {(['expense','income'] as const).map(k => (
+                  <TouchableOpacity key={k} onPress={()=>setTab(k)} style={[s.tabBtn,tab===k&&{backgroundColor:colors.keyAction}]} activeOpacity={0.85}>
+                    <Text style={[s.tabText,{color:tab===k?colors.primary:colors.textMuted}]}>{k==='expense'?'Expense':'Income'}</Text>
+                  </TouchableOpacity>
                 ))}
               </View>
-            ) : (
-              <TouchableOpacity testID="get-insights" onPress={fetchInsights} style={styles.aiBtn} activeOpacity={0.85}>
-                <Text style={styles.aiBtnText}>Get AI insights</Text>
-              </TouchableOpacity>
-            )}
-          </GlassCard>
+            </GlassCard>
+          )}
 
-          {/* Breakdown list */}
-          {breakdown.map((b, i) => {
-            const pct = total > 0 ? (b.amount / total) * 100 : 0;
-            return (
-              <GlassCard key={b.id} style={styles.bRow} radius={RADIUS.lg}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <IconCircle iconKey={b.iconKey} size={40} color={SLICE_COLORS[i % SLICE_COLORS.length]} bg={`${SLICE_COLORS[i % SLICE_COLORS.length]}22`} />
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={styles.bName}>{b.name}</Text>
-                      <Text style={styles.bAmount}>{formatMoney(sym, b.amount)}</Text>
-                    </View>
-                    <View style={styles.barBg}>
-                      <View style={[styles.barFill, { width: `${Math.max(pct, 4)}%`, backgroundColor: SLICE_COLORS[i % SLICE_COLORS.length] }]} />
-                    </View>
-                    <Text style={styles.bPct}>{pct.toFixed(1)}%</Text>
+          {/* ============ OVERVIEW ============ */}
+          {section === 'overview' && (
+            <>
+              <GlassCard style={s.chartCard} radius={RADIUS.xl} strong>
+                {breakdown.length===0 ? (
+                  <View style={{alignItems:'center',padding:SPACE.xxl}}>
+                    <PieChartIcon size={48} color={colors.textDim} strokeWidth={1} style={{marginBottom:16}}/>
+                    <Text style={[s.emptyT,{color:colors.text}]}>No {tab} data</Text>
+                    <Text style={[s.emptyS,{color:colors.textMuted}]}>Add {tab} transactions to see analytics.</Text>
                   </View>
-                </View>
+                ) : (
+                  <View style={{alignItems:'center',paddingVertical:16}}>
+                    <PieChart
+                      data={breakdown.slice(0,8).map((b,i)=>({value:b.amount,color:sliceColors[i%sliceColors.length]}))}
+                      donut radius={100} innerRadius={72}
+                      innerCircleColor={'transparent'}
+                      centerLabelComponent={()=>(
+                        <View style={{alignItems:'center'}}>
+                          <Text style={[s.centerLabel,{color:colors.textMuted}]}>{tab==='expense'?'Spent':'Earned'}</Text>
+                          <Text style={[s.centerVal,{color:colors.text}]}>{formatMoney(sym,catTotal)}</Text>
+                        </View>
+                      )}
+                    />
+                    {/* Legend */}
+                    <View style={s.legend}>
+                      {breakdown.slice(0,8).map((b,i) => (
+                        <View key={b.id} style={s.legendItem}>
+                          <View style={[s.legendDot,{backgroundColor:sliceColors[i%sliceColors.length]}]}/>
+                          <Text style={[s.legendText,{color:colors.textMuted}]} numberOfLines={1}>{b.name}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
               </GlassCard>
-            );
-          })}
+              {breakdown.map((b,i) => {
+                const pct = catTotal>0?(b.amount/catTotal)*100:0;
+                const c = sliceColors[i%sliceColors.length];
+                return (
+                  <GlassCard key={b.id} style={s.bRow} radius={RADIUS.lg}>
+                    <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+                      <IconCircle iconKey={b.iconKey} size={40} color={c} bg={`${c}15`} iconSize={18}/>
+                      <View style={{flex:1}}>
+                        <View style={{flexDirection:'row',justifyContent:'space-between'}}>
+                          <Text style={[s.bName,{color:colors.text}]}>{b.name}</Text>
+                          <Text style={[s.bAmount,{color:colors.text}]}>{formatMoney(sym,b.amount)}</Text>
+                        </View>
+                        <View style={[s.barBg,{backgroundColor:colors.glassBorder}]}>
+                          <View style={[s.barFill,{width:`${Math.max(pct,4)}%`,backgroundColor:c}]}/>
+                        </View>
+                        <Text style={[s.bPct,{color:colors.textDim}]}>{pct.toFixed(1)}%</Text>
+                      </View>
+                    </View>
+                  </GlassCard>
+                );
+              })}
+            </>
+          )}
+
+          {/* ============ FLOW ============ */}
+          {section === 'flow' && (
+            <GlassCard style={s.chartCard} radius={RADIUS.xl} strong>
+              {catTotal === 0 ? (
+                <View style={{alignItems:'center',padding:SPACE.xxl}}>
+                  {tab==='expense'?<TrendingDown size={48} color={colors.textDim} strokeWidth={1}/>:<TrendingUp size={48} color={colors.textDim} strokeWidth={1}/>}
+                  <Text style={[s.emptyT,{color:colors.text,marginTop:16}]}>No {tab} flow</Text>
+                  <Text style={[s.emptyS,{color:colors.textMuted}]}>Add transactions to see daily flow.</Text>
+                </View>
+              ) : (
+                <View style={{paddingTop:12}}>
+                  <Text style={[s.flowTitle,{color:colors.textMuted}]}>{tab==='expense'?'Daily Spending':'Daily Income'}</Text>
+                  <LineChart
+                    data={dailyFlow}
+                    width={CHART_W - 40}
+                    height={180}
+                    spacing={(CHART_W-40)/Math.max(dailyFlow.length-1,1)}
+                    color={flowColor}
+                    thickness={2}
+                    startFillColor={flowColor}
+                    endFillColor={flowColor+'10'}
+                    areaChart
+                    curved
+                    hideDataPoints={dailyFlow.length > 15}
+                    dataPointsColor={flowColor}
+                    dataPointsRadius={3}
+                    yAxisColor={'transparent'}
+                    xAxisColor={colors.glassBorder}
+                    yAxisTextStyle={{color:colors.textDim,fontSize:10,...FONT.body}}
+                    xAxisLabelTextStyle={{color:colors.textDim,fontSize:9,...FONT.body}}
+                    noOfSections={4}
+                    rulesColor={colors.glassBorder}
+                    rulesType="dashed"
+                    yAxisLabelPrefix={sym}
+                    formatYLabel={(v:string)=>{const n=Number(v);return n>=1000?(n/1000).toFixed(1)+'k':String(Math.round(n));}}
+                  />
+                </View>
+              )}
+            </GlassCard>
+          )}
+
+          {/* ============ CALENDAR ============ */}
+          {section === 'calendar' && (
+            <GlassCard style={{padding:SPACE.md}} radius={RADIUS.xl} strong>
+              <Text style={[s.calTitle,{color:colors.text}]}>{monthLabel(month)}</Text>
+              <View style={s.calWeekRow}>
+                {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>(
+                  <Text key={d} style={[s.calWeekDay,{color:colors.textMuted}]}>{d}</Text>
+                ))}
+              </View>
+              <View style={s.calGrid}>
+                {Array.from({length:calData.firstDay}).map((_,i)=><View key={`e${i}`} style={s.calCell}/>)}
+                {Array.from({length:calData.days}).map((_,i)=>{
+                  const day = i+1;
+                  const val = calData.map.get(day)||0;
+                  const intensity = calData.maxVal>0 ? Math.min(val/calData.maxVal,1) : 0;
+                  const dotColor = tab==='expense'?colors.red:colors.income;
+                  return (
+                    <View key={day} style={s.calCell}>
+                      <Text style={[s.calDay,{color:colors.textDim}]}>{day}</Text>
+                      {val>0 ? (
+                        <View style={[s.calDot,{backgroundColor:dotColor,opacity:0.3+intensity*0.7}]}/>
+                      ) : (
+                        <View style={[s.calDot,{backgroundColor:colors.glassBorder}]}/>
+                      )}
+                      {val>0 && val===calData.maxVal && (
+                        <Text style={[s.calAmt,{color:dotColor}]} numberOfLines={1}>
+                          {val>=1000?`-${(val/1000).toFixed(1)}k`:`-${Math.round(val)}`}
+                        </Text>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </GlassCard>
+          )}
+
+          {/* ============ ACCOUNTS ============ */}
+          {section === 'accounts' && (
+            <>
+              <GlassCard style={s.chartCard} radius={RADIUS.xl} strong>
+                {accData.every(a=>a.exp===0&&a.inc===0) ? (
+                  <View style={{alignItems:'center',padding:SPACE.xxl}}>
+                    <PieChartIcon size={48} color={colors.textDim} strokeWidth={1} style={{marginBottom:16}}/>
+                    <Text style={[s.emptyT,{color:colors.text}]}>No account data</Text>
+                    <Text style={[s.emptyS,{color:colors.textMuted}]}>Add transactions to see account analysis.</Text>
+                  </View>
+                ) : (
+                  <View style={{paddingTop:12}}>
+                    <View style={s.barLegend}>
+                      <View style={s.legendItem}><View style={[s.legendDot,{backgroundColor:colors.red}]}/><Text style={[s.legendText,{color:colors.textMuted}]}>Expense</Text></View>
+                      <View style={s.legendItem}><View style={[s.legendDot,{backgroundColor:colors.income}]}/><Text style={[s.legendText,{color:colors.textMuted}]}>Income</Text></View>
+                    </View>
+                    <BarChart
+                      data={accData.flatMap(a => [
+                        {value:a.exp,frontColor:colors.red,label:a.name.slice(0,6),spacing:2},
+                        {value:a.inc,frontColor:colors.income,label:'',spacing:20},
+                      ])}
+                      width={CHART_W - 30}
+                      height={180}
+                      barWidth={20}
+                      noOfSections={4}
+                      yAxisColor={'transparent'}
+                      xAxisColor={colors.glassBorder}
+                      yAxisTextStyle={{color:colors.textDim,fontSize:10,...FONT.body}}
+                      xAxisLabelTextStyle={{color:colors.textDim,fontSize:10,...FONT.body}}
+                      rulesColor={colors.glassBorder}
+                      rulesType="dashed"
+                      barBorderRadius={4}
+                      yAxisLabelPrefix={sym}
+                      formatYLabel={(v:string)=>{const n=Number(v);return n>=1000?(n/1000).toFixed(1)+'k':String(Math.round(n));}}
+                    />
+                  </View>
+                )}
+              </GlassCard>
+              {accData.map(a => (
+                <GlassCard key={a.id} style={s.bRow} radius={RADIUS.lg}>
+                  <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+                    <IconCircle iconKey={a.iconKey} size={40} color={colors.primary} bg={colors.keyAction} iconSize={18}/>
+                    <View style={{flex:1}}>
+                      <Text style={[s.bName,{color:colors.text}]}>{a.name}</Text>
+                      <View style={{flexDirection:'row',gap:10,marginTop:4}}>
+                        <Text style={[s.accSub,{color:colors.textDim}]}>This period:</Text>
+                        <Text style={[s.accVal,{color:colors.red}]}>{formatMoney(sym,a.exp)}</Text>
+                        <Text style={[s.accVal,{color:colors.income}]}>{formatMoney(sym,a.inc)}</Text>
+                      </View>
+                    </View>
+                  </View>
+                </GlassCard>
+              ))}
+            </>
+          )}
         </ScrollView>
       </SafeAreaView>
     </GlassBackground>
   );
 }
 
-const styles = StyleSheet.create({
-  header: { paddingHorizontal: SPACE.lg, paddingTop: 6, paddingBottom: SPACE.xs },
-  title: { color: COLORS.cream, fontSize: 24, fontWeight: '700' },
-  monthBar: { marginHorizontal: SPACE.lg, marginVertical: SPACE.sm, padding: 4 },
-  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
-  monthText: { color: COLORS.text, fontSize: 16, fontWeight: '600' },
-  iconBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
-  tabsCard: { padding: 4, marginBottom: SPACE.md },
-  tabsRow: { flexDirection: 'row' },
-  tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 9999 },
-  tabBtnActive: { backgroundColor: 'rgba(239,232,165,0.18)' },
-  tabText: { color: COLORS.textMuted, fontSize: 14, fontWeight: '600' },
-  tabTextActive: { color: COLORS.cream },
-  chartCard: { padding: SPACE.md, marginBottom: SPACE.md, alignItems: 'center' },
-  centerLabel: { color: COLORS.textMuted, fontSize: 12 },
-  centerVal: { color: COLORS.text, fontSize: 18, fontWeight: '700', marginTop: 4 },
-  emptyT: { color: COLORS.text, fontSize: 16, fontWeight: '600' },
-  emptyS: { color: COLORS.textMuted, marginTop: 6, textAlign: 'center' },
-  insightCard: { padding: SPACE.md, marginBottom: SPACE.md },
-  insightTitle: { color: COLORS.cream, fontSize: 15, fontWeight: '700' },
-  insightSummary: { color: COLORS.text, fontSize: 14, lineHeight: 20 },
-  tipRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  tipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.cream, marginTop: 7 },
-  tipText: { color: COLORS.textMuted, fontSize: 13, flex: 1, lineHeight: 19 },
-  aiBtn: { backgroundColor: 'rgba(239,232,165,0.18)', borderRadius: 9999, paddingVertical: 10, paddingHorizontal: 18, alignSelf: 'flex-start' },
-  aiBtnText: { color: COLORS.cream, fontWeight: '700' },
-  bRow: { padding: SPACE.sm, marginBottom: 10 },
-  bName: { color: COLORS.text, fontSize: 14, fontWeight: '600' },
-  bAmount: { color: COLORS.text, fontSize: 14, fontWeight: '700' },
-  barBg: { height: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, marginTop: 8, overflow: 'hidden' },
-  barFill: { height: 6, borderRadius: 3 },
-  bPct: { color: COLORS.textDim, fontSize: 11, marginTop: 6 },
+const s = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: SPACE.lg, paddingTop: 12, paddingBottom: 16 },
+  backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
+  title: { fontSize:22, ...FONT.headingBold },
+  monthRow: { flexDirection:'row', alignItems:'center', justifyContent:'space-between', paddingHorizontal:6, paddingVertical:6, minWidth:200 },
+  monthText: { fontSize:15, ...FONT.semibold, paddingHorizontal:16 },
+  iconBtn: { width:32, height:32, alignItems:'center', justifyContent:'center', borderRadius:16 },
+  filterBtn: { width:56, height:56, alignItems:'center', justifyContent:'center', borderRadius:28, borderWidth:1 },
+  // Summary
+  summaryCard: { marginHorizontal:SPACE.lg, padding:SPACE.md, marginBottom:SPACE.md },
+  summaryRow: { flexDirection:'row', alignItems:'center' },
+  summaryCol: { flex:1, alignItems:'center', paddingHorizontal:4 },
+  sumLabel: { fontSize:11, ...FONT.bold, letterSpacing:1.2 },
+  sumVal: { fontSize:13, ...FONT.headingBold, marginTop:6 },
+  divider: { width:1, height:40, marginHorizontal:4 },
+  // Sections
+  secPill: { flexDirection:'row', alignItems:'center', gap:6, paddingHorizontal:14, paddingVertical:10, borderRadius:RADIUS.pill, borderWidth:1 },
+  secPillText: { fontSize:11, ...FONT.bold, letterSpacing:1 },
+  // Tabs
+  tabsCard: { padding:4, marginBottom:SPACE.md },
+  tabsRow: { flexDirection:'row' },
+  tabBtn: { flex:1, paddingVertical:10, alignItems:'center', borderRadius:9999 },
+  tabText: { fontSize:13, ...FONT.semibold },
+  // Chart
+  chartCard: { padding:SPACE.md, marginBottom:SPACE.md, alignItems:'center' },
+  centerLabel: { fontSize:12, ...FONT.semibold, letterSpacing:0.5, textTransform:'uppercase' },
+  centerVal: { fontSize:18, ...FONT.headingBold, marginTop:4 },
+  emptyT: { fontSize:18, ...FONT.headingBold },
+  emptyS: { marginTop:6, textAlign:'center', fontSize:14, ...FONT.body },
+  // Legend
+  legend: { flexDirection:'row', flexWrap:'wrap', justifyContent:'center', gap:10, marginTop:16 },
+  legendItem: { flexDirection:'row', alignItems:'center', gap:5 },
+  legendDot: { width:8, height:8, borderRadius:4 },
+  legendText: { fontSize:11, ...FONT.semibold },
+  barLegend: { flexDirection:'row', justifyContent:'center', gap:16, marginBottom:10 },
+  // Breakdown
+  bRow: { padding:SPACE.sm, marginBottom:10 },
+  bName: { fontSize:14, ...FONT.semibold },
+  bAmount: { fontSize:14, ...FONT.bold },
+  barBg: { height:6, borderRadius:3, marginTop:8, overflow:'hidden' },
+  barFill: { height:6, borderRadius:3 },
+  bPct: { fontSize:12, ...FONT.semibold, marginTop:6 },
+  // Flow
+  flowTitle: { fontSize:12, ...FONT.bold, letterSpacing:1, textTransform:'uppercase', marginBottom:12, textAlign:'center' },
+  // Calendar
+  calTitle: { fontSize:15, ...FONT.headingBold, marginBottom:10 },
+  calWeekRow: { flexDirection:'row', marginBottom:6 },
+  calWeekDay: { flex:1, textAlign:'center', fontSize:11, ...FONT.bold },
+  calGrid: { flexDirection:'row', flexWrap:'wrap' },
+  calCell: { width:`${100/7}%` as any, alignItems:'center', paddingVertical:6, minHeight:44 },
+  calDay: { fontSize:12, ...FONT.semibold },
+  calDot: { width:6, height:6, borderRadius:3, marginTop:3 },
+  calAmt: { fontSize:9, ...FONT.bold, marginTop:1 },
+  // Account
+  accSub: { fontSize:12, ...FONT.body },
+  accVal: { fontSize:12, ...FONT.bold },
 });
