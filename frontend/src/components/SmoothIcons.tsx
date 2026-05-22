@@ -36,6 +36,7 @@ export const Tags = makeIonIcon('pricetags-outline');
 export const Wallet = makeIonIcon('wallet-outline');
 export const Wallet2 = makeIonIcon('wallet-outline');
 export const CloudUpload = makeIonIcon('cloud-upload-outline');
+export const CloudDownload = makeIonIcon('cloud-download-outline');
 export const ShieldCheck = makeIonIcon('shield-checkmark-outline');
 export const DollarSign = makeIonIcon('logo-usd');
 export const Receipt = makeIonIcon('receipt-outline');
