@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, Target } from '../../src/components/SmoothIcons';
+import { ChevronLeft, ChevronRight, Wallet, Plus } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
@@ -49,7 +49,10 @@ export default function BudgetsScreen() {
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.primary }]}>Budgets</Text>
+          <Text style={[styles.title, { color: colors.primary, flex: 1 }]}>Budgets</Text>
+          <TouchableOpacity testID="add-budget-category-btn" onPress={() => router.push({ pathname: '/category-edit', params: { defaultType: 'expense' } })} style={styles.addBtn}>
+            <Plus size={22} color={colors.primary} />
+          </TouchableOpacity>
         </View>
 
         <View style={{ paddingHorizontal: SPACE.lg, marginBottom: SPACE.md, alignItems: 'center' }}>
@@ -85,7 +88,7 @@ export default function BudgetsScreen() {
 
           {expenseCats.length === 0 ? (
             <GlassCard style={styles.empty} radius={RADIUS.xl}>
-              <Target size={48} color={colors.textDim} strokeWidth={1} style={{ marginBottom: 16 }} />
+              <Wallet size={48} color={colors.textDim} strokeWidth={1} style={{ marginBottom: 16 }} />
               <Text style={[styles.emptyT, { color: colors.text }]}>No expense categories</Text>
               <Text style={[styles.emptyS, { color: colors.textMuted }]}>Add categories first to set budgets.</Text>
             </GlassCard>
@@ -136,7 +139,8 @@ export default function BudgetsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: SPACE.lg, paddingTop: 12, paddingBottom: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACE.lg, paddingTop: 12, paddingBottom: 16 },
+  addBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   title: { fontSize: 22, ...FONT.headingBold },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6, paddingVertical: 6, minWidth: 200 },
   monthText: { fontSize: 15, ...FONT.semibold, paddingHorizontal: 16 },

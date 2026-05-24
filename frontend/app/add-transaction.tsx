@@ -336,9 +336,9 @@ export default function AddTransaction() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <View style={styles.keypad}>
             {[
-              ['7', '8', '9', '÷'],
+              ['1', '2', '3', '÷'],
               ['4', '5', '6', '×'],
-              ['1', '2', '3', '-'],
+              ['7', '8', '9', '-'],
               ['.', '0', '⌫', '+'],
               ['C', '=', 'date', 'save'],
             ].map((row, ri) => (

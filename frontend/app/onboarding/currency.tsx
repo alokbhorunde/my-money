@@ -13,7 +13,7 @@ import { useTheme } from '../../src/ThemeContext';
 export default function CurrencyScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const [code, setCode] = useState('USD');
+  const [code, setCode] = useState('INR');
 
   useEffect(() => { getSettings().then((s) => setCode(s.currency)); }, []);
 

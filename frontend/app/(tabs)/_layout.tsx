@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Platform, StyleSheet, View, TouchableOpacity, Text, Dimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { Receipt, PieChart, Wallet2, Tags, Plus } from '../../src/components/SmoothIcons';
+import { Receipt, PieChart, Cash, Tags, Plus } from '../../src/components/SmoothIcons';
 import { RADIUS, FONT, SPACE } from '../../src/theme';
 import { useTheme } from '../../src/ThemeContext';
 import { useRouter } from 'expo-router';
@@ -11,11 +11,12 @@ const SCREEN_W = Dimensions.get('window').width;
 const BAR_H = 60;
 const FAB_SIZE = 54;
 const CUTOUT_SIZE = 70;
+const BOTTOM_OFFSET = 46; // Moved up from 32 to raise the bar and FAB
 
 const ICON_MAP: Record<string, any> = {
   records: Receipt,
   analysis: PieChart,
-  accounts: Wallet2,
+  accounts: Cash,
   categories: Tags,
 };
 
@@ -133,10 +134,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: BAR_H + 56,
+    height: BAR_H + 56 + (BOTTOM_OFFSET - 32),
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 32,
+    paddingBottom: BOTTOM_OFFSET,
   },
   bar: {
     width: SCREEN_W * 0.88,
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   },
   fabOuter: {
     position: 'absolute',
-    bottom: 32 + BAR_H / 2 - CUTOUT_SIZE / 2,
+    bottom: BOTTOM_OFFSET + BAR_H / 2 - CUTOUT_SIZE / 2,
     left: SCREEN_W / 2 - CUTOUT_SIZE / 2,
     width: CUTOUT_SIZE,
     height: CUTOUT_SIZE,

@@ -14,10 +14,10 @@ import { useTheme } from '../src/ThemeContext';
 export default function CategoryEdit() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, defaultType } = useLocalSearchParams<{ id?: string; defaultType?: 'expense' | 'income' }>();
   const editing = !!id;
   const [name, setName] = useState('');
-  const [type, setType] = useState<'expense' | 'income'>('expense');
+  const [type, setType] = useState<'expense' | 'income'>(defaultType === 'income' ? 'income' : 'expense');
   const [iconKey, setIconKey] = useState('circle');
 
   useEffect(() => {

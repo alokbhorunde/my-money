@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Tags, Wallet, Receipt, ArrowRight } from '../../src/components/SmoothIcons';
+import { Tags, Receipt, ArrowRight, Cash } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
@@ -11,7 +11,7 @@ import { useTheme } from '../../src/ThemeContext';
 
 const SLIDES = [
   { key: 'cat', Icon: Tags, title: 'Categories', body: 'Organize spend with playful, customisable categories.' },
-  { key: 'acc', Icon: Wallet, title: 'Accounts', body: 'Track cash, bank, card — every money source in one place.' },
+  { key: 'acc', Icon: Cash, title: 'Accounts', body: 'Track cash, bank, card — every money source in one place.' },
   { key: 'rec', Icon: Receipt, title: 'Records', body: 'Log a transaction in seconds with the smart calculator keypad.' },
 ];
 

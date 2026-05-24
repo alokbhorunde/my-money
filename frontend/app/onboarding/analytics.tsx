@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Switch, Linking } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ShieldCheck, ArrowRight, ArrowLeft } from '../../src/components/SmoothIcons';
@@ -48,12 +49,28 @@ export default function AnalyticsScreen() {
             </View>
           </GlassCard>
 
-          <TouchableOpacity testID="analytics-agree" style={styles.checkRow} onPress={() => setAgree((v) => !v)}>
-            <View style={[styles.checkbox, agree && { backgroundColor: colors.primary, borderColor: colors.primary }, !agree && { borderColor: colors.textMuted }]}>
-              {agree && <View style={[styles.dot, { backgroundColor: colors.bg }]} />}
-            </View>
-            <Text style={[styles.checkText, { color: colors.text }]}>I agree to the Terms & Privacy Policy</Text>
-          </TouchableOpacity>
+          <View style={styles.checkRow}>
+            <TouchableOpacity testID="analytics-agree" onPress={() => setAgree((v) => !v)} style={{ padding: 4 }}>
+              <View style={[styles.checkbox, agree && { backgroundColor: colors.primary, borderColor: colors.primary }, !agree && { borderColor: colors.textMuted }]}>
+                {agree && <View style={[styles.dot, { backgroundColor: colors.bg }]} />}
+              </View>
+            </TouchableOpacity>
+            <Text style={[styles.checkText, { color: colors.text, flex: 1 }]}>
+              I agree to the{' '}
+              <Text
+                style={{ color: colors.primary, textDecorationLine: 'underline' }}
+                onPress={async () => {
+                  try {
+                    await WebBrowser.openBrowserAsync('https://htmlpreview.github.io/?https://github.com/alokbhorunde/Myfin/blob/main/index.html');
+                  } catch {
+                    Linking.openURL('https://htmlpreview.github.io/?https://github.com/alokbhorunde/Myfin/blob/main/index.html');
+                  }
+                }}
+              >
+                Terms & Privacy Policy
+              </Text>
+            </Text>
+          </View>
         </View>
 
         <View style={styles.footer}>

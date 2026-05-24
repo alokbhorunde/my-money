@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +8,9 @@ import { Inter_400Regular, Inter_600SemiBold, Inter_700Bold } from '@expo-google
 import * as SplashScreen from 'expo-splash-screen';
 import { ThemeProvider, useTheme } from '../src/ThemeContext';
 import { setupNotifications } from '../src/notifications';
+import * as Notifications from 'expo-notifications';
+import { Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Prevent auto hide until fonts load
 SplashScreen.preventAutoHideAsync();
@@ -17,6 +20,75 @@ setupNotifications();
 
 function AppContent() {
   const { colors, isDark } = useTheme();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Listener for notification responses (user taps notification or actions)
+    const subscription = Notifications.addNotificationResponseReceivedListener(async (response) => {
+      const { actionIdentifier } = response;
+      const notificationId = response.notification.request.identifier;
+      
+      try {
+        await AsyncStorage.setItem('last_handled_notification_id', notificationId);
+      } catch (e) {
+        console.error('Failed to save last handled notification ID:', e);
+      }
+
+      const data = response.notification.request.content.data as Record<string, any> | undefined;
+
+      if (
+        actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER ||
+        actionIdentifier === 'add_expense'
+      ) {
+        const url = (data?.url as string) || 'myfin://add';
+        Linking.openURL(url).catch((err) => {
+          console.error('Failed to open notification deep link url:', err);
+          router.push('/add-transaction');
+        });
+      }
+    });
+
+    // Check if the app was launched from a notification response (cold start)
+    Notifications.getLastNotificationResponseAsync().then(async (response) => {
+      if (response) {
+        const { actionIdentifier } = response;
+        const notificationId = response.notification.request.identifier;
+
+        // Check if we've already handled this notification
+        try {
+          const lastHandledId = await AsyncStorage.getItem('last_handled_notification_id');
+          if (lastHandledId === notificationId) {
+            return; // Already handled, do not navigate again
+          }
+        } catch (e) {
+          console.error('Failed to read last handled notification ID:', e);
+        }
+
+        const data = response.notification.request.content.data as Record<string, any> | undefined;
+
+        if (
+          actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER ||
+          actionIdentifier === 'add_expense'
+        ) {
+          try {
+            await AsyncStorage.setItem('last_handled_notification_id', notificationId);
+          } catch (e) {
+            console.error('Failed to save last handled notification ID:', e);
+          }
+
+          const url = (data?.url as string) || 'myfin://add';
+          Linking.openURL(url).catch((err) => {
+            console.error('Failed to open launch notification deep link url:', err);
+            router.push('/add-transaction');
+          });
+        }
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [router]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bgDeep }}>
@@ -32,6 +104,7 @@ function AppContent() {
           <Stack.Screen name="add-transaction" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
 
           <Stack.Screen name="drawer" options={{ presentation: 'transparentModal', animation: 'fade' }} />
+          <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="account-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="category-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="budget-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />

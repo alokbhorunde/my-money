@@ -8,12 +8,41 @@ import GlassCard from '../../src/components/GlassCard';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { getSettings, patchSettings } from '../../src/storage';
 import { useTheme } from '../../src/ThemeContext';
+import { requestNotificationPermissions, scheduleDailyReminder, cancelAllReminders } from '../../src/notifications';
 
 export default function ReminderScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const [on, setOn] = useState(false);
-  useEffect(() => { getSettings().then((s) => setOn(s.reminderEnabled)); }, []);
+  const [on, setOn] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const granted = await requestNotificationPermissions();
+      if (granted) {
+        await scheduleDailyReminder();
+        setOn(true);
+        await patchSettings({ reminderEnabled: true });
+      } else {
+        setOn(false);
+        await patchSettings({ reminderEnabled: false });
+      }
+    })();
+  }, []);
+
+  async function handleToggle(value: boolean) {
+    if (value) {
+      const granted = await requestNotificationPermissions();
+      if (granted) {
+        await scheduleDailyReminder();
+        setOn(true);
+      } else {
+        setOn(false);
+      }
+    } else {
+      await cancelAllReminders();
+      setOn(false);
+    }
+  }
 
   async function next() {
     await patchSettings({ reminderEnabled: on });
@@ -34,12 +63,11 @@ export default function ReminderScreen() {
             <View style={styles.toggleRow}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.toggleTitle, { color: colors.text }]}>Daily reminder</Text>
-                <Text style={[styles.toggleSub, { color: colors.textDim }]}>{"We'll remind you each evening."}</Text>
               </View>
               <Switch
                 testID="onboarding-reminder-toggle"
                 value={on}
-                onValueChange={setOn}
+                onValueChange={handleToggle}
                 trackColor={{ true: colors.primary, false: colors.glassBorder }}
                 thumbColor={on ? colors.bg : colors.textDim}
               />

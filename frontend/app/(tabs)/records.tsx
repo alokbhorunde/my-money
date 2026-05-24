@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Menu, Search, ChevronLeft, ChevronRight, ArrowDownRight, ArrowUpRight, ArrowLeftRight, Sparkles, Receipt, Target } from '../../src/components/SmoothIcons';
+import { Menu, Search, ChevronLeft, ChevronRight, ArrowDownRight, ArrowUpRight, ArrowLeftRight, Sparkles, Receipt, Wallet } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
@@ -96,7 +96,7 @@ export default function RecordsScreen() {
             </View>
           </GlassCard>
           <TouchableOpacity onPress={() => router.push('/budgets')} style={[styles.filterBtn, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]} activeOpacity={0.8}>
-            <Target size={18} color={colors.primary} />
+            <Wallet size={18} color={colors.primary} />
           </TouchableOpacity>
         </View>
 

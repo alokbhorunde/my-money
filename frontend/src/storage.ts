@@ -50,8 +50,8 @@ const KEYS = {
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 const DEFAULT_SETTINGS: Settings = {
-  currency: 'USD',
-  currencySymbol: '$',
+  currency: 'INR',
+  currencySymbol: '₹',
   reminderEnabled: false,
   analyticsEnabled: true,
   onboarded: false,
