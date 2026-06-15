@@ -2,16 +2,14 @@
 
 # 💰 MyMoney · Myfin
 
-**Premium personal finance & expense tracking — built with Expo + FastAPI**
+**A premium, privacy-first personal finance & expense tracker — built with Expo + React Native**
 
 [![React Native](https://img.shields.io/badge/React_Native-0.81.5-61DAFB?style=flat-square&logo=react&logoColor=white)](https://reactnative.dev)
 [![Expo SDK](https://img.shields.io/badge/Expo_SDK-54-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.1-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Motor_3.3-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
+[![Offline First](https://img.shields.io/badge/Offline-First-7BE089?style=flat-square)](#-privacy--offline-first)
 
-*Voice Transactions · AI Insights · Interactive Analytics · Dark UI*
+*Local-first · Interactive Analytics · Budgets · Backup & Restore · Glass UI*
 
 </div>
 
@@ -19,105 +17,97 @@
 
 ## ✨ Overview
 
-MyMoney is a full-stack mobile finance app with a warm-dark aesthetic. Track expenses via voice, get AI-powered category suggestions, visualize your spending with interactive charts, and manage budgets — all from a beautifully crafted React Native interface backed by a FastAPI microservice.
+Myfin is a **100% offline, local-first** mobile finance app with a warm glass aesthetic. Track expenses and income, organize them with custom categories and accounts, set monthly budgets, and visualize your spending with interactive charts — all stored privately on your device. No account, no sign-in, no servers.
 
 ---
 
-## 🏗️ Architecture
+## 🔐 Privacy & Offline-First
 
-```
-┌─────────────────────────────────────────────────────┐
-│                  Mobile Client (Expo)                │
-│   ┌──────────────┐        ┌──────────────────────┐  │
-│   │  Expo Router │        │  AsyncStorage (local) │  │
-│   │  (tabs, drawer│       │  expo-audio (mic)     │  │
-│   │   onboarding)│        │  expo-notifications   │  │
-│   └──────┬───────┘        └──────────────────────┘  │
-└──────────┼──────────────────────────────────────────┘
-           │ REST /api
-┌──────────▼──────────────────────────────────────────┐
-│                  Backend (FastAPI)                   │
-│   ┌──────────┐   ┌─────────────┐   ┌─────────────┐  │
-│   │ MongoDB  │   │  AWS Boto3  │   │  OpenAI     │  │
-│   │ (Motor)  │   │  (Storage)  │   │  Whisper    │  │
-│   └──────────┘   └─────────────┘   └─────────────┘  │
-└─────────────────────────────────────────────────────┘
-```
+- **Your data never leaves your device.** Everything is persisted locally with `AsyncStorage`.
+- **No network calls.** The app makes zero API requests — it works fully offline, in airplane mode, anywhere.
+- **No account required.** Open the app and start tracking immediately.
+- **You own your data.** Export to CSV or create a portable `.mbak` backup file at any time.
 
 ---
 
 ## 🌟 Features
 
-### 🎙️ Voice Transaction Entry
-Tap the pulsing mic FAB → speak your expense → done. Audio recorded with `expo-audio`, transcribed via **OpenAI Whisper**, then auto-parsed into amount, type, category, and note.
+### 💳 Core Ledger
+Expense · Income · Transfer flows with a tactile custom keypad supporting inline math (`+`, `−`, `×`, `÷`). Multi-account support — cash, bank, wallets — with running balances.
 
-### 🧠 AI-Powered Insights
-Monthly spending summaries and smart category suggestions powered by an LLM backend. Detects patterns and flags overspend automatically.
+### 🏷️ Categories & Accounts
+Fully customizable categories (icon + name + type) and accounts. Ships with sensible defaults you can edit, add to, or remove.
 
 ### 📊 Interactive Analytics
-Donut and bar charts via `react-native-gifted-charts`. Drill into category breakdowns, compare months, and review trends at a glance.
-
-### 💳 Core Ledger
-Expense · Income · Transfer flows with a tactile custom keypad (inline math: `+`, `-`, `×`, `÷`). Multi-account support — cash, bank, digital wallets.
+Donut, bar, and line charts via `react-native-gifted-charts`. Drill into category breakdowns, review income vs. expense flow, and browse by month.
 
 ### 📅 Budgets & Limits
-Per-category monthly thresholds with visual progress bars. Overspend warnings surface before you go over — not after.
+Per-category, per-month budget thresholds with visual progress bars and overspend highlighting.
 
-### 🔔 Onboarding & Reminders
-4-slide interactive intro. Auto-configures INR, requests notification permissions, and sets a daily evening reminder on first launch.
+### 🔎 Search & Records
+Month-by-month records view with grouped daily activity, plus a dedicated search screen across all transactions.
+
+### 💾 Backup, Restore & Export
+- **Backup / Restore** — save and reload your full dataset as a single `.mbak` file (via `expo-file-system` + `expo-sharing` + `expo-document-picker`).
+- **CSV Export** — export transactions as a spreadsheet-friendly `.csv`.
+
+### 🔔 Daily Reminders
+Optional daily evening reminder to log expenses, powered by `expo-notifications` (scheduled entirely on-device).
+
+### 🎨 Theming & Currency
+System / Light / Dark theme preference and a wide currency picker (symbol + code), configurable in onboarding or settings.
+
+### 👋 Onboarding
+A short guided setup: choose currency, opt into reminders, review the privacy stance, and take a quick feature tour.
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Frontend
 | Layer | Technology |
 |---|---|
 | Framework | React Native 0.81.5, Expo SDK 54, React 19 |
-| Language | TypeScript |
-| Navigation | Expo Router v6 (file-based, tabs + drawer) |
-| UI / Glass | `expo-blur`, `expo-linear-gradient`, `lucide-react-native` |
+| Language | TypeScript (strict) |
+| Navigation | Expo Router v6 (file-based — tabs, drawer, onboarding) |
+| UI / Glass | `expo-blur`, `expo-linear-gradient`, `react-native-svg`, `lucide-react-native` |
 | Charts | `react-native-gifted-charts` |
-| Animations | `react-native-reanimated` v4 (spring physics) |
-| Storage | `@react-native-async-storage/async-storage` |
-| Hardware | `expo-audio`, `expo-notifications`, `expo-haptics` |
+| Animations | `react-native-reanimated` v4 |
+| Storage | `@react-native-async-storage/async-storage` (local) |
+| Files | `expo-file-system`, `expo-sharing`, `expo-document-picker` |
+| Notifications | `expo-notifications` |
+| Fonts | Inter + Playfair Display (`@expo-google-fonts`) |
 
-### Backend
-| Layer | Technology |
-|---|---|
-| Framework | FastAPI 0.110.1, Python 3.10+, Uvicorn |
-| Database | MongoDB + Motor async driver 3.3.1 |
-| AI / Voice | OpenAI Whisper, Emergent LLM API |
-| Cloud | AWS Boto3 |
-| Auth | Python-Jose / PyJWT, Pydantic v2 |
-| Quality | Pytest, Black, Flake8, Mypy |
+> **Note:** A minimal FastAPI stub lives in `backend/` (a health-check endpoint only). The app **does not** currently use it — Myfin is fully self-contained on the device. See [Backend](#-backend-optional).
 
 ---
 
 ## 📁 Project Structure
 
 ```
-mymoney/
-├── backend/
-│   ├── tests/
-│   │   └── test_mymoney_api.py      # Health + routing tests
-│   ├── server.py                    # CORS, routers, app config
+my-money/
+├── backend/                         # Optional FastAPI stub (health check only — unused by the app)
+│   ├── tests/test_mymoney_api.py
+│   ├── server.py
 │   └── requirements.txt
 │
 └── frontend/
-    ├── android/
-    │   └── gradle.properties        # Hermes, Proguard, arm64 config
-    ├── app/
-    │   ├── (tabs)/                  # Records · Analysis · Budgets · ...
-    │   ├── onboarding/              # 4-slide setup flow
-    │   ├── drawer.tsx               # Side drawer + settings link
+    ├── android/                     # Native Android project (Hermes, adaptive icon, splash)
+    ├── app/                         # Expo Router routes
+    │   ├── (tabs)/                  # Records · Analysis · Accounts · Categories · Budgets
+    │   ├── onboarding/              # currency · reminder · analytics · tutorial
+    │   ├── drawer.tsx               # Side drawer (theme, currency, settings)
     │   ├── settings.tsx             # Full-screen settings
-    │   └── add-transaction.tsx      # Keypad + category picker
+    │   ├── add-transaction.tsx      # Keypad + category/account picker
+    │   ├── search.tsx               # Transaction search
+    │   ├── export-records.tsx       # CSV export
+    │   └── backup-restore.tsx       # .mbak backup & restore
     ├── src/
-    │   ├── components/              # Glass cards, action sheets, wrappers
-    │   ├── storage.ts               # AsyncStorage CRUD
+    │   ├── components/              # Brand, glass cards, icons, action sheets, charts
+    │   ├── storage.ts               # AsyncStorage CRUD (accounts, categories, tx, budgets, settings)
     │   ├── theme.ts                 # Color + design tokens
-    │   └── notifications.ts        # Reminder scheduling
+    │   ├── ThemeContext.tsx         # Theme provider (system/light/dark)
+    │   ├── notifications.ts         # On-device reminder scheduling
+    │   └── utils.ts                 # Currency list, date/money helpers
     ├── app.json
     ├── eas.json
     └── package.json
@@ -128,56 +118,18 @@ mymoney/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Frontend** — Node.js LTS, npm/Yarn, Expo Go on your device
-- **Backend** — Python 3.10+, MongoDB instance
+- Node.js LTS + npm or Yarn
+- The **Expo Go** app on your device (or an Android/iOS emulator)
 
----
-
-### Backend
-
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate        # Windows: .\venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Create `backend/.env`:
-
-```env
-EXPO_PUBLIC_BACKEND_URL=http://127.0.0.1:8000
-MONGO_URI=mongodb://localhost:27017/mymoney
-AWS_ACCESS_KEY_ID=your_key
-AWS_SECRET_ACCESS_KEY=your_secret
-OPENAI_API_KEY=your_openai_key
-```
-
-```bash
-uvicorn server:app --reload --host 127.0.0.1 --port 8000
-# Swagger docs → http://127.0.0.1:8000/docs
-```
-
----
-
-### Frontend
+### Run the app
 
 ```bash
 cd frontend
-npm install
+yarn install          # or: npm install
+npx expo start
 ```
 
-Create `frontend/.env`:
-
-```env
-EXPO_PUBLIC_BACKEND_URL=http://your-local-ip:8000
-```
-
-```bash
-npx expo start --go --tunnel
-# Scan the QR code in Expo Go
-```
-
-> `--tunnel` lets your physical device reach your local server across networks.
+Scan the QR code with Expo Go, or press `a` / `i` to launch an emulator. No `.env` or backend setup is required — the app runs fully offline.
 
 ---
 
@@ -193,37 +145,45 @@ npm install -g eas-cli
 | Development (debug client) | `eas build --profile development --platform android` | `.apk` |
 | Production (Play Store) | `eas build --profile production --platform android` | `.aab` |
 
-**Optimizations baked in** (`gradle.properties`):
-- R8 + Proguard minification in release builds
-- Hermes JS engine for fast startup
-- `arm64-v8a` only on preview (no fat APK)
+The native Android project under `frontend/android/` uses the Hermes engine and a branded adaptive icon + splash screen.
+
+---
+
+## 🧪 Quality
+
+```bash
+cd frontend
+npx tsc --noEmit      # type check
+npx expo lint         # lint
+npx expo export --platform android   # verify the production bundle builds
+```
+
+---
+
+## 🖥️ Backend (Optional)
+
+The `backend/` folder contains a minimal FastAPI app exposing only `GET /api/` and `GET /api/health`. **It is a placeholder — the mobile app does not call it**, and Myfin works completely without it. It's kept as a starting point should server-side sync or accounts be added in the future.
+
+```bash
+cd backend
+python -m venv venv && source venv/bin/activate    # Windows: .\venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn server:app --reload --host 127.0.0.1 --port 8000
+# Health → http://127.0.0.1:8000/api/health
+```
 
 ---
 
 ## 🎨 Design Tokens
 
-| Token | Value | Usage |
-|---|---|---|
-| Primary Background | `#4A4946` | Deep base screens |
-| Secondary Surface | `#3F3E3B` | Card backgrounds |
-| Accent Cream | `#EFE8A5` | Selected states, primary text |
-| Income Green | `#7BE089` | Positive balances, income rows |
-| Expense Red | `#FF8B6E` | Outflow items, budget warnings |
-| Glass Blur Intensity | `70` | Modal + layout overlays |
+| Token | Usage |
+|---|---|
+| Accent / Primary | Selected states, brand, primary text |
+| Income Green | Positive balances, income rows |
+| Expense Red | Outflow items, budget warnings |
+| Glass surfaces | Blurred cards, bottom bar, overlays |
 
-All tokens defined in `frontend/src/theme.ts`.
-
----
-
-## 🧪 Testing
-
-```bash
-# Backend
-cd backend && pytest
-
-# Frontend (lint + type check)
-cd frontend && npx tsc --noEmit
-```
+All tokens are defined in `frontend/src/theme.ts` and adapt to light/dark themes.
 
 ---
 
