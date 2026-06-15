@@ -10,6 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import GlassBackground from '../src/components/GlassBackground';
 import GlassCard from '../src/components/GlassCard';
+import Brand from '../src/components/Brand';
 import { RADIUS, SPACE, FONT } from '../src/theme';
 import {
   resetAll,
@@ -152,6 +153,13 @@ export default function SettingsScreen() {
           <SettingsNavItem Icon={MessageSquare} label="Send feedback" onPress={sendFeedback} colors={colors} />
           <SettingsNavItem Icon={ShieldCheck} label="Privacy policy" onPress={openPrivacyPolicy} colors={colors} />
 
+          {/* ═════════ BRAND FOOTER ═════════ */}
+          <View style={styles.brandFooter}>
+            <Brand size={34} fontSize={20} />
+            <Text style={[styles.brandFooterVer, { color: colors.textDim }]}>Version 1.0.0</Text>
+            <Text style={[styles.brandFooterTag, { color: colors.textDim }]}>Your money, beautifully tracked.</Text>
+          </View>
+
         </ScrollView>
       </SafeAreaView>
     </GlassBackground>
@@ -224,4 +232,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   itemLabel: { fontSize: 13, ...FONT.semibold },
+  brandFooter: { alignItems: 'center', marginTop: 32, marginBottom: 8, gap: 6 },
+  brandFooterVer: { fontSize: 12, ...FONT.semibold, marginTop: 4 },
+  brandFooterTag: { fontSize: 11, ...FONT.body },
 });

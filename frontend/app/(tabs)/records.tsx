@@ -8,6 +8,7 @@ import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
 import TxDetailsModal from '../../src/components/TxDetailsModal';
 import SpotlightTutorial, { shouldShowTutorial } from '../../src/components/SpotlightTutorial';
+import Brand from '../../src/components/Brand';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Account, Category, Transaction, deleteTransaction, getAccounts, getCategories, getSettings, getTransactions, Settings } from '../../src/storage';
 import { dayLabel, formatMoney, isSameMonth, monthLabel, shiftMonth } from '../../src/utils';
@@ -85,7 +86,7 @@ export default function RecordsScreen() {
           <TouchableOpacity testID="open-drawer" onPress={() => router.push('/drawer')} style={styles.navBtn}>
             <Menu size={24} color={colors.primary} />
           </TouchableOpacity>
-          <Text style={[styles.brand, { color: colors.primary }]}>Myfin</Text>
+          <Brand size={26} fontSize={22} />
           <TouchableOpacity testID="search-btn" onPress={() => router.push('/search')} style={styles.navBtn}>
             <Search size={22} color={colors.primary} />
           </TouchableOpacity>
@@ -218,7 +219,6 @@ export default function RecordsScreen() {
 const styles = StyleSheet.create({
   topNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACE.lg, paddingTop: 12, paddingBottom: 16 },
   navBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  brand: { fontSize: 22, ...FONT.headingBold },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6, paddingVertical: 6, minWidth: 200 },
   monthText: { fontSize: 15, ...FONT.semibold, paddingHorizontal: 16 },
   iconBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },

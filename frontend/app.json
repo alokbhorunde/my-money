@@ -9,10 +9,7 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "infoPlist": {
-        "NSMicrophoneUsageDescription": "Record voice to add transactions hands-free"
-      }
+      "supportsTablet": true
     },
     "android": {
       "package": "com.myfin.app",
@@ -23,9 +20,6 @@
       },
       "edgeToEdgeEnabled": true,
       "permissions": [
-        "RECORD_AUDIO",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
         "VIBRATE",
         "RECEIVE_BOOT_COMPLETED"
       ]
@@ -44,12 +38,6 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#000000"
-        }
-      ],
-      [
-        "expo-audio",
-        {
-          "microphonePermission": "Allow Myfin to access your microphone for voice expense entry."
         }
       ],
       [

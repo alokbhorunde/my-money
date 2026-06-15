@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { Check, ArrowRight } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
+import Brand from '../../src/components/Brand';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { CURRENCIES } from '../../src/utils';
 import { getSettings, patchSettings } from '../../src/storage';
@@ -26,6 +27,9 @@ export default function CurrencyScreen() {
   return (
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }}>
+        <View style={styles.brandTop}>
+          <Brand size={30} fontSize={20} />
+        </View>
         <View style={styles.header}>
           <Text style={[styles.kicker, { color: colors.primary }]}>Welcome</Text>
           <Text style={[styles.title, { color: colors.text }]}>Choose your currency</Text>
@@ -70,7 +74,8 @@ export default function CurrencyScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.xl, paddingBottom: SPACE.md },
+  brandTop: { alignItems: 'center', paddingTop: SPACE.lg, paddingBottom: SPACE.xs },
+  header: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.md, paddingBottom: SPACE.md },
   kicker: { fontSize: 13, letterSpacing: 1.4, ...FONT.bold, textTransform: 'uppercase' },
   title: { fontSize: 30, ...FONT.headingBold, marginTop: 8 },
   sub: { fontSize: 16, ...FONT.body, marginTop: 8 },

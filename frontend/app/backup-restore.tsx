@@ -15,6 +15,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import GlassBackground from '../src/components/GlassBackground';
 import GlassCard from '../src/components/GlassCard';
+import Logo from '../src/components/Logo';
 import { RADIUS, SPACE, FONT } from '../src/theme';
 import {
   getTransactions, getAccounts, getCategories,
@@ -481,6 +482,7 @@ export default function BackupRestoreScreen() {
               <View style={[styles.dot, { backgroundColor: colors.textDim + '60' }]} />
             </View>
             <View style={[styles.brandBadge, { borderColor: '#818CF8', backgroundColor: isDark ? 'rgba(129,140,248,0.08)' : 'rgba(129,140,248,0.06)' }]}>
+              <Logo size={22} style={{ borderRadius: 6, overflow: 'hidden' }} />
               <Text style={[styles.brandBadgeText, { color: colors.primary }]}>Myfin</Text>
             </View>
           </View>
@@ -681,9 +683,12 @@ const styles = StyleSheet.create({
   },
   dot: { width: 5, height: 5, borderRadius: 3 },
   brandBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     borderWidth: 1.5,
     borderRadius: RADIUS.md,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingVertical: 12,
   },
   brandBadgeText: { fontSize: 18, ...FONT.headingBold },
