@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { ShieldCheck, ArrowRight, ArrowLeft } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
+import Brand from '../../src/components/Brand';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { patchSettings } from '../../src/storage';
 import { useTheme } from '../../src/ThemeContext';
@@ -24,6 +25,9 @@ export default function AnalyticsScreen() {
   return (
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }}>
+        <View style={styles.brandTop}>
+          <Brand size={28} fontSize={18} />
+        </View>
         <View style={styles.center}>
           <GlassCard style={styles.iconCard} radius={RADIUS.xl}>
             <ShieldCheck size={56} color={colors.primary} strokeWidth={1.4} />
@@ -95,6 +99,7 @@ export default function AnalyticsScreen() {
 }
 
 const styles = StyleSheet.create({
+  brandTop: { alignItems: 'center', paddingTop: SPACE.lg },
   center: { flex: 1, padding: SPACE.lg, alignItems: 'center', justifyContent: 'center' },
   iconCard: { padding: 32, marginBottom: 32 },
   title: { fontSize: 30, ...FONT.headingBold, textAlign: 'center' },
