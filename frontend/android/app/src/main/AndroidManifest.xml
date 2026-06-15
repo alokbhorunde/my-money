@@ -32,7 +32,6 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="myfin"/>
-        <data android:scheme="exp+myfin"/>
         <data android:scheme="exp+mymoney"/>
       </intent-filter>
     </activity>

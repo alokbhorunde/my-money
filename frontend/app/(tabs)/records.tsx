@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -7,6 +7,7 @@ import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
 import TxDetailsModal from '../../src/components/TxDetailsModal';
+import SpotlightTutorial, { shouldShowTutorial } from '../../src/components/SpotlightTutorial';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Account, Category, Transaction, deleteTransaction, getAccounts, getCategories, getSettings, getTransactions, Settings } from '../../src/storage';
 import { dayLabel, formatMoney, isSameMonth, monthLabel, shiftMonth } from '../../src/utils';
@@ -22,12 +23,20 @@ export default function RecordsScreen() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const [showTutorial, setShowTutorial] = useState(false);
 
   const load = useCallback(async () => {
     const [t, a, c, s] = await Promise.all([getTransactions(), getAccounts(), getCategories(), getSettings()]);
     setTransactions(t); setAccounts(a); setCategories(c); setSettings(s);
   }, []);
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(
+    useCallback(() => {
+      load();
+      shouldShowTutorial().then((show) => {
+        if (show) setShowTutorial(true);
+      });
+    }, [load])
+  );
 
   async function handleDelete() {
     if (!selectedTx) return;
@@ -196,6 +205,11 @@ export default function RecordsScreen() {
         onClose={() => setSelectedTx(null)}
         onEdit={handleEdit}
         onDelete={handleDelete}
+      />
+
+      <SpotlightTutorial
+        visible={showTutorial}
+        onComplete={() => setShowTutorial(false)}
       />
     </GlassBackground>
   );

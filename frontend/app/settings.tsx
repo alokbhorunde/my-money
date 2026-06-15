@@ -4,18 +4,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
   Trash2, Download, Heart, MessageSquare, Bell, ChevronRight,
-  Wallet, Tags, Cash, CloudUpload, CloudDownload, ShieldCheck, ArrowLeft,
+  Wallet, Tags, Cash, CloudUpload, ShieldCheck, ArrowLeft,
 } from '../src/components/SmoothIcons';
-import * as FileSystem from 'expo-file-system/legacy';
 import * as WebBrowser from 'expo-web-browser';
-import * as Sharing from 'expo-sharing';
-import * as DocumentPicker from 'expo-document-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import GlassBackground from '../src/components/GlassBackground';
 import GlassCard from '../src/components/GlassCard';
 import { RADIUS, SPACE, FONT } from '../src/theme';
 import {
-  resetAll, getTransactions, getAccounts, getCategories,
+  resetAll,
   getSettings, patchSettings, Settings as StorageSettings,
 } from '../src/storage';
 import { useTheme } from '../src/ThemeContext';
@@ -44,124 +41,14 @@ export default function SettingsScreen() {
     setSettings(next);
   }
 
-  /* ── Export (CSV spreadsheet) ── */
-  async function exportData() {
-    try {
-      const [tx, accs, cats, s] = await Promise.all([
-        getTransactions(), getAccounts(), getCategories(), getSettings(),
-      ]);
-      const sym = s?.currencySymbol ?? '$';
-      const accName = (id: string) => accs.find(a => a.id === id)?.name || '';
-      const catName = (id?: string) => cats.find(c => c.id === id)?.name || '';
-
-      // Build CSV
-      const header = 'Date,Type,Category,Account,To Account,Amount,Note';
-      const rows = tx.map(t => {
-        const date = t.date.slice(0, 10);
-        const type = t.type.charAt(0).toUpperCase() + t.type.slice(1);
-        const cat = catName(t.categoryId);
-        const acc = accName(t.accountId);
-        const toAcc = t.toAccountId ? accName(t.toAccountId) : '';
-        const amount = t.amount.toFixed(2);
-        const note = (t.note || '').replace(/"/g, '""');
-        return `${date},${type},"${cat}","${acc}","${toAcc}",${sym}${amount},"${note}"`;
-      });
-      const csv = [header, ...rows].join('\n');
-
-      const fileName = `Myfin_Export_${new Date().toISOString().slice(0, 10)}.csv`;
-      const filePath = `${FileSystem.documentDirectory}${fileName}`;
-      await FileSystem.writeAsStringAsync(filePath, csv, { encoding: FileSystem.EncodingType.UTF8 });
-
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(filePath, { mimeType: 'text/csv', dialogTitle: 'Export Myfin Records' });
-      } else {
-        Alert.alert('Export Complete', `Saved ${tx.length} records to ${fileName}`);
-      }
-    } catch {
-      Alert.alert('Export Failed', 'Could not export data. Please try again.');
-    }
+  /* ── Navigate to Export Records screen ── */
+  function navToExportRecords() {
+    router.push('/export-records');
   }
 
-  /* ── Backup (JSON file) ── */
-  async function backupData() {
-    try {
-      const keys = ['mm.accounts', 'mm.categories', 'mm.transactions', 'mm.budgets', 'mm.settings'];
-      const stores = await AsyncStorage.multiGet(keys);
-      const backup: Record<string, any> = { _myfin_backup: true, _version: '1.0', _date: new Date().toISOString() };
-      for (const [k, v] of stores) {
-        backup[k] = v ? JSON.parse(v) : null;
-      }
-      const json = JSON.stringify(backup, null, 2);
-
-      const fileName = `Myfin_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      const filePath = `${FileSystem.documentDirectory}${fileName}`;
-      await FileSystem.writeAsStringAsync(filePath, json, { encoding: FileSystem.EncodingType.UTF8 });
-
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(filePath, { mimeType: 'application/json', dialogTitle: 'Backup Myfin Data' });
-      } else {
-        Alert.alert('Backup Complete', `Saved backup to ${fileName}`);
-      }
-    } catch {
-      Alert.alert('Backup Failed', 'Could not create backup. Please try again.');
-    }
-  }
-
-  /* ── Restore Backup (JSON file) ── */
-  async function restoreData() {
-    try {
-      const res = await DocumentPicker.getDocumentAsync({
-        type: 'application/json',
-        copyToCacheDirectory: true,
-      });
-
-      if (res.canceled) return;
-
-      const fileAsset = res.assets && res.assets[0];
-      if (!fileAsset) return;
-      const fileUri = fileAsset.uri;
-
-      // Read file content
-      const content = await FileSystem.readAsStringAsync(fileUri, { encoding: FileSystem.EncodingType.UTF8 });
-      const backup = JSON.parse(content);
-
-      // Validate backup structure
-      if (!backup || backup._myfin_backup !== true) {
-        Alert.alert('Invalid Backup', 'The selected file is not a valid Myfin backup.');
-        return;
-      }
-
-      // Ask for confirmation
-      Alert.alert(
-        'Restore Backup',
-        'Are you sure you want to restore this backup? This will overwrite all of your current accounts, categories, transactions, budgets, and settings. This cannot be undone.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Restore',
-            style: 'destructive',
-            onPress: async () => {
-              const keys = ['mm.accounts', 'mm.categories', 'mm.transactions', 'mm.budgets', 'mm.settings'];
-              const keyValPairs: [string, string][] = [];
-              for (const key of keys) {
-                if (backup[key] !== undefined && backup[key] !== null) {
-                  keyValPairs.push([key, JSON.stringify(backup[key])]);
-                }
-              }
-              if (keyValPairs.length > 0) {
-                await AsyncStorage.multiSet(keyValPairs);
-              }
-              Alert.alert('Restore Complete', 'Your data has been restored successfully.', [
-                { text: 'OK', onPress: () => router.replace('/') }
-              ]);
-            }
-          }
-        ]
-      );
-    } catch (err) {
-      Alert.alert('Restore Failed', 'An error occurred while restoring data. Please make sure it is a valid JSON file.');
-      console.error(err);
-    }
+  /* ── Navigate to Backup & Restore screen ── */
+  function navToBackupRestore() {
+    router.push('/backup-restore');
   }
 
   /* ── Delete & Reset ── */
@@ -254,9 +141,8 @@ export default function SettingsScreen() {
           {/* ═════════ MANAGEMENT ═════════ */}
           <Text style={[styles.section, { color: colors.textDim, marginTop: 14 }]}>MANAGEMENT</Text>
 
-          <SettingsNavItem Icon={Download} label="Export records" onPress={exportData} colors={colors} />
-          <SettingsNavItem Icon={CloudUpload} label="Backup data" onPress={backupData} colors={colors} />
-          <SettingsNavItem Icon={CloudDownload} label="Restore backup" onPress={restoreData} colors={colors} />
+          <SettingsNavItem Icon={Download} label="Export records" onPress={navToExportRecords} colors={colors} />
+          <SettingsNavItem Icon={CloudUpload} label="Backup & Restore" onPress={navToBackupRestore} colors={colors} />
           <SettingsNavItem Icon={Trash2} label="Delete & reset" onPress={reset} danger colors={colors} />
 
           {/* ═════════ APPLICATION ═════════ */}

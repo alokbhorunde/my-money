@@ -154,7 +154,7 @@ export default function AnalysisScreen() {
                   <GlassCard
                     style={[
                       s.secCard,
-                      active && { borderColor: colors.green + '40', backgroundColor: colors.keyAction }
+                      active ? { borderColor: colors.green + '40', backgroundColor: colors.keyAction } : {}
                     ]}
                     radius={RADIUS.lg}
                     intensity={active ? 85 : 45}
@@ -174,7 +174,7 @@ export default function AnalysisScreen() {
             <GlassCard style={s.tabsCard} radius={RADIUS.pill}>
               <View style={s.tabsRow}>
                 {(['expense', 'income'] as const).map(k => (
-                  <TouchableOpacity key={k} onPress={() => setTab(k)} style={[s.tabBtn, tab === k && { backgroundColor: colors.keyAction }]} activeOpacity={0.85}>
+                  <TouchableOpacity key={k} onPress={() => setTab(k)} style={[s.tabBtn, tab === k ? { backgroundColor: colors.keyAction } : {}]} activeOpacity={0.85}>
                     <Text style={[s.tabText, { color: tab === k ? colors.primary : colors.textMuted }]}>{k === 'expense' ? 'Expense' : 'Income'}</Text>
                   </TouchableOpacity>
                 ))}

@@ -105,6 +105,8 @@ function AppContent() {
 
           <Stack.Screen name="drawer" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="backup-restore" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="export-records" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="account-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="category-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="budget-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />

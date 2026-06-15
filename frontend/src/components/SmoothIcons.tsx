@@ -61,3 +61,7 @@ export const BellRing = makeIonIcon('notifications-circle-outline');
 export const Pencil = makeIonIcon('create-outline');
 export const Circle = makeIonIcon('ellipse-outline');
 export const Settings = makeIonIcon('settings-outline');
+export const FolderOpen = makeIonIcon('folder-open-outline');
+export const Save = makeIonIcon('save-outline');
+export const Time = makeIonIcon('time-outline');
+export const InformationCircle = makeIonIcon('information-circle-outline');

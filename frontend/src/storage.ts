@@ -176,7 +176,7 @@ export async function setBudget(categoryId: string, month: string, amount: numbe
 }
 
 export async function resetAll() {
-  await AsyncStorage.multiRemove(Object.values(KEYS));
+  await AsyncStorage.multiRemove([...Object.values(KEYS), 'mm.tutorialCompleted']);
 }
 
 export const newId = uid;

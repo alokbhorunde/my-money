@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build directories and caches (Crucial to prevent locked file errors during EAS upload)
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+.kotlin/
+.gradle/
+build/
+
+# Metro
+.metro-health-check*
+.metro-cache/
+
+# Debug logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# OS files
+.DS_Store

@@ -1,0 +1,755 @@
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert,
+  Modal, Animated, Pressable, Platform,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import {
+  ArrowLeft, Download, ChevronDown, Calendar, InformationCircle, FolderOpen,
+} from '../src/components/SmoothIcons';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import GlassBackground from '../src/components/GlassBackground';
+import GlassCard from '../src/components/GlassCard';
+import { RADIUS, SPACE, FONT } from '../src/theme';
+import {
+  getTransactions, getAccounts, getCategories, getSettings,
+} from '../src/storage';
+import { useTheme } from '../src/ThemeContext';
+
+/* ─────────────── Constants ─────────────── */
+const EXPORT_DIR_KEY = 'mm.exportDirectoryUri';
+
+type ExportRange = 'all' | '7' | '15' | '30' | 'custom';
+
+const RANGE_OPTIONS: { value: ExportRange; label: string }[] = [
+  { value: 'all', label: 'All Data' },
+  { value: '7', label: 'Last 7 Days' },
+  { value: '15', label: 'Last 15 Days' },
+  { value: '30', label: 'Last 30 Days' },
+  { value: 'custom', label: 'Custom Date Range' },
+];
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const DAYS_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+/* ─────────────── Helpers ─────────────── */
+function pad(n: number) { return n < 10 ? `0${n}` : `${n}`; }
+function fmtDate(d: Date) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function prettyDate(d: Date) { return `${pad(d.getDate())} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; }
+
+function getDaysInMonth(year: number, month: number) {
+  return new Date(year, month + 1, 0).getDate();
+}
+function getFirstDayOfMonth(year: number, month: number) {
+  return new Date(year, month, 1).getDay();
+}
+
+/* ─────────────── Calendar Picker Modal ─────────────── */
+function CalendarPicker({ visible, onClose, onSelect, initialDate, colors, isDark }: {
+  visible: boolean;
+  onClose: () => void;
+  onSelect: (d: Date) => void;
+  initialDate: Date;
+  colors: any;
+  isDark: boolean;
+}) {
+  const [viewYear, setViewYear] = useState(initialDate.getFullYear());
+  const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
+  const [selected, setSelected] = useState(initialDate);
+  const animValue = useRef(new Animated.Value(0)).current;
+  const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    if (visible) {
+      setShowModal(true);
+      setViewYear(initialDate.getFullYear());
+      setViewMonth(initialDate.getMonth());
+      setSelected(initialDate);
+      Animated.timing(animValue, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+    } else {
+      Animated.timing(animValue, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setShowModal(false));
+    }
+  }, [visible]);
+
+  if (!showModal) return null;
+
+  const daysInMonth = getDaysInMonth(viewYear, viewMonth);
+  const firstDay = getFirstDayOfMonth(viewYear, viewMonth);
+  const today = new Date();
+
+  function prevMonth() {
+    if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); }
+    else setViewMonth(viewMonth - 1);
+  }
+  function nextMonth() {
+    if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); }
+    else setViewMonth(viewMonth + 1);
+  }
+  function selectDay(day: number) {
+    setSelected(new Date(viewYear, viewMonth, day));
+  }
+  function confirm() {
+    onSelect(selected);
+    Animated.timing(animValue, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => { onClose(); });
+  }
+  function cancel() {
+    Animated.timing(animValue, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => { onClose(); });
+  }
+
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let i = 1; i <= daysInMonth; i++) cells.push(i);
+
+  const backdropOpacity = animValue.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] });
+  const scale = animValue.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
+
+  return (
+    <Modal visible={showModal} transparent animationType="none" onRequestClose={cancel}>
+      <View style={calStyles.container}>
+        <Animated.View style={[calStyles.backdrop, { opacity: backdropOpacity, backgroundColor: '#000' }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={cancel} />
+        </Animated.View>
+        <Animated.View style={[
+          calStyles.card,
+          {
+            transform: [{ scale }],
+            opacity: animValue,
+            backgroundColor: isDark ? '#1A1A1A' : '#FDFBF7',
+            borderColor: colors.glassBorder,
+          },
+        ]}>
+          {/* Month/Year nav */}
+          <View style={calStyles.monthRow}>
+            <TouchableOpacity onPress={prevMonth} style={calStyles.navBtn}>
+              <ArrowLeft size={18} color={colors.primary} />
+            </TouchableOpacity>
+            <Text style={[calStyles.monthLabel, { color: colors.text }]}>
+              {MONTHS[viewMonth]} {viewYear}
+            </Text>
+            <TouchableOpacity onPress={nextMonth} style={calStyles.navBtn}>
+              <ArrowLeft size={18} color={colors.primary} style={{ transform: [{ scaleX: -1 }] }} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Day headers */}
+          <View style={calStyles.dayHeaderRow}>
+            {DAYS_SHORT.map(d => (
+              <Text key={d} style={[calStyles.dayHeader, { color: colors.textDim }]}>{d}</Text>
+            ))}
+          </View>
+
+          {/* Calendar grid */}
+          <View style={calStyles.grid}>
+            {cells.map((day, idx) => {
+              if (day === null) return <View key={`e${idx}`} style={calStyles.cell} />;
+              const isSelected = selected.getDate() === day && selected.getMonth() === viewMonth && selected.getFullYear() === viewYear;
+              const isToday = today.getDate() === day && today.getMonth() === viewMonth && today.getFullYear() === viewYear;
+              return (
+                <TouchableOpacity
+                  key={`d${day}`}
+                  style={[
+                    calStyles.cell,
+                    isSelected && { backgroundColor: '#818CF8', borderRadius: 20 },
+                    isToday && !isSelected && { borderWidth: 1, borderColor: '#818CF8', borderRadius: 20 },
+                  ]}
+                  onPress={() => selectDay(day)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[
+                    calStyles.cellText,
+                    { color: isSelected ? '#fff' : colors.text },
+                    isToday && !isSelected && { color: '#818CF8' },
+                  ]}>{day}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* Actions */}
+          <View style={calStyles.actions}>
+            <TouchableOpacity onPress={cancel} style={[calStyles.actionBtn, { borderColor: colors.glassBorder, borderWidth: 1 }]}>
+              <Text style={[calStyles.actionText, { color: colors.textDim }]}>CANCEL</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={confirm} style={[calStyles.actionBtn, { backgroundColor: '#818CF8' }]}>
+              <Text style={[calStyles.actionText, { color: '#fff' }]}>SELECT</Text>
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const calStyles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  backdrop: { ...StyleSheet.absoluteFillObject },
+  card: {
+    width: '88%',
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    padding: SPACE.lg,
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+  },
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SPACE.md,
+  },
+  navBtn: { padding: 8 },
+  monthLabel: { fontSize: 16, ...FONT.bold },
+  dayHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 8,
+  },
+  dayHeader: { fontSize: 11, ...FONT.bold, width: 36, textAlign: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  cell: {
+    width: `${100 / 7}%`,
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cellText: { fontSize: 13, ...FONT.semibold },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
+    marginTop: SPACE.lg,
+  },
+  actionBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    borderRadius: RADIUS.md,
+  },
+  actionText: { fontSize: 13, ...FONT.bold, letterSpacing: 0.5 },
+});
+
+/* ═══════════════ MAIN SCREEN ═══════════════ */
+export default function ExportRecordsScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+
+  const [exportRange, setExportRange] = useState<ExportRange>('all');
+  const [showRangeDropdown, setShowRangeDropdown] = useState(false);
+  const [fromDate, setFromDate] = useState(() => { const d = new Date(); d.setDate(d.getDate() - 7); return d; });
+  const [toDate, setToDate] = useState(() => new Date());
+  const [showFromPicker, setShowFromPicker] = useState(false);
+  const [showToPicker, setShowToPicker] = useState(false);
+  const [directoryUri, setDirectoryUri] = useState<string | null>(null);
+  const [directoryName, setDirectoryName] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(EXPORT_DIR_KEY).then((uri) => {
+      if (uri) {
+        setDirectoryUri(uri);
+        const decoded = decodeURIComponent(uri);
+        const parts = decoded.split('/');
+        setDirectoryName(parts[parts.length - 1] || parts[parts.length - 2] || 'Selected Folder');
+      }
+    });
+  }, []);
+
+  /* ── Compute date range ── */
+  function getDateRange(): { from: Date | null; to: Date | null } {
+    const now = new Date();
+    switch (exportRange) {
+      case '7': { const d = new Date(); d.setDate(now.getDate() - 7); return { from: d, to: now }; }
+      case '15': { const d = new Date(); d.setDate(now.getDate() - 15); return { from: d, to: now }; }
+      case '30': { const d = new Date(); d.setDate(now.getDate() - 30); return { from: d, to: now }; }
+      case 'custom': return { from: fromDate, to: toDate };
+      default: return { from: null, to: null };
+    }
+  }
+
+  /* ── Select Directory (SAF on Android) ── */
+  async function selectDirectory() {
+    if (Platform.OS !== 'android') {
+      Alert.alert(
+        'Not Supported',
+        'Directory selection is only available on Android. On this platform, exported files will be shared via the system share sheet.',
+      );
+      return;
+    }
+    try {
+      const SAF = FileSystem.StorageAccessFramework;
+      const perms = await SAF.requestDirectoryPermissionsAsync();
+      if (perms.granted) {
+        setDirectoryUri(perms.directoryUri);
+        await AsyncStorage.setItem(EXPORT_DIR_KEY, perms.directoryUri);
+        const decoded = decodeURIComponent(perms.directoryUri);
+        const parts = decoded.split('/');
+        setDirectoryName(parts[parts.length - 1] || parts[parts.length - 2] || 'Selected Folder');
+        Alert.alert('Directory Selected', 'Exported CSV files will be saved to your chosen folder.');
+      }
+    } catch {
+      Alert.alert('Error', 'Could not select directory. Please try again.');
+    }
+  }
+
+  async function exportData() {
+    if (isExporting) return;
+    // Prompt to select directory if none chosen on Android
+    if (!directoryUri && Platform.OS === 'android') {
+      Alert.alert(
+        'Export directory',
+        'Please choose a directory/folder where Myfin can save the exported CSV file.',
+        [
+          { text: 'CANCEL', style: 'cancel' },
+          {
+            text: 'NEXT',
+            onPress: async () => {
+              try {
+                const SAF = FileSystem.StorageAccessFramework;
+                const perms = await SAF.requestDirectoryPermissionsAsync();
+                if (perms.granted) {
+                  setDirectoryUri(perms.directoryUri);
+                  await AsyncStorage.setItem(EXPORT_DIR_KEY, perms.directoryUri);
+                  const decoded = decodeURIComponent(perms.directoryUri);
+                  const parts = decoded.split('/');
+                  setDirectoryName(parts[parts.length - 1] || parts[parts.length - 2] || 'Selected Folder');
+                  performExport(perms.directoryUri);
+                }
+              } catch {
+                Alert.alert('Error', 'Could not select directory.');
+              }
+            },
+          },
+        ],
+      );
+      return;
+    }
+    performExport(directoryUri);
+  }
+
+  async function performExport(dirUri: string | null) {
+    setIsExporting(true);
+    try {
+      const [allTx, accs, cats, s] = await Promise.all([
+        getTransactions(), getAccounts(), getCategories(), getSettings(),
+      ]);
+      const sym = s?.currencySymbol ?? '$';
+      const accName = (id: string) => accs.find(a => a.id === id)?.name || '';
+      const catName = (id?: string) => cats.find(c => c.id === id)?.name || '';
+
+      // Filter by date range
+      const { from, to } = getDateRange();
+      let tx = allTx;
+      if (from && to) {
+        const fromStr = fmtDate(from);
+        const toStr = fmtDate(to);
+        tx = allTx.filter(t => {
+          const txDate = (t.date || '').slice(0, 10);
+          return txDate >= fromStr && txDate <= toStr;
+        });
+      }
+
+      // Build CSV
+      const header = 'Date,Type,Category,Account,To Account,Amount,Note';
+      const rows = tx.map(t => {
+        const date = t.date.slice(0, 10);
+        const type = t.type.charAt(0).toUpperCase() + t.type.slice(1);
+        const cat = catName(t.categoryId);
+        const acc = accName(t.accountId);
+        const toAcc = t.toAccountId ? accName(t.toAccountId) : '';
+        const amount = t.amount.toFixed(2);
+        const note = (t.note || '').replace(/"/g, '""');
+        return `${date},${type},"${cat}","${acc}","${toAcc}",${sym}${amount},"${note}"`;
+      });
+      const csv = [header, ...rows].join('\n');
+
+      const fileName = `Myfin_Export_${new Date().toISOString().slice(0, 10)}.csv`;
+
+      // Try to save to selected directory (Android SAF)
+      if (dirUri && Platform.OS === 'android') {
+        try {
+          const SAF = FileSystem.StorageAccessFramework;
+          const fileUri = await SAF.createFileAsync(dirUri!, fileName, 'text/csv');
+          await FileSystem.writeAsStringAsync(fileUri, csv, { encoding: FileSystem.EncodingType.UTF8 });
+          Alert.alert(
+            'Export Complete ✓',
+            `Exported ${tx.length} record${tx.length !== 1 ? 's' : ''} to your selected directory.`,
+          );
+          return;
+        } catch {
+          // Fallback to share
+        }
+      }
+
+      // Fallback: write to document directory and share
+      const filePath = `${FileSystem.documentDirectory}${fileName}`;
+      await FileSystem.writeAsStringAsync(filePath, csv, { encoding: FileSystem.EncodingType.UTF8 });
+
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(filePath, { mimeType: 'text/csv', dialogTitle: 'Export Myfin Records' });
+      } else {
+        Alert.alert('Export Complete', `Saved ${tx.length} records to ${fileName}`);
+      }
+    } catch {
+      Alert.alert('Export Failed', 'Could not export data. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
+  const rangeLabel = RANGE_OPTIONS.find(r => r.value === exportRange)?.label || 'All Data';
+
+  return (
+    <GlassBackground style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        {/* ── Header ── */}
+        <View style={styles.top}>
+          <TouchableOpacity testID="export-back" onPress={() => router.back()} style={styles.backBtn}>
+            <ArrowLeft size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <Text style={[styles.title, { color: colors.primary }]}>Export Records</Text>
+        </View>
+
+        <ScrollView contentContainerStyle={{ paddingHorizontal: SPACE.lg, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
+
+          {/* ── Illustration ── */}
+          <View style={styles.illustration}>
+            <View style={[styles.fileIcon, { backgroundColor: isDark ? 'rgba(79,162,125,0.12)' : 'rgba(79,162,125,0.10)', borderColor: colors.glassBorder }]}>
+              <View style={styles.fileIconInner}>
+                <View style={[styles.fileLine, { backgroundColor: colors.primary + '30' }]} />
+                <View style={[styles.fileLine, { backgroundColor: colors.primary + '20', width: '60%' }]} />
+                <View style={[styles.fileLine, { backgroundColor: colors.primary + '15', width: '45%' }]} />
+              </View>
+              <Text style={[styles.fileExt, { color: colors.textDim }]}>.csv</Text>
+            </View>
+            <View style={styles.connectorDots}>
+              <View style={[styles.dot, { backgroundColor: colors.textDim + '40' }]} />
+              <View style={[styles.dot, { backgroundColor: colors.textDim + '60' }]} />
+            </View>
+            <View style={[styles.brandBadge, { borderColor: colors.green, backgroundColor: isDark ? 'rgba(79,162,125,0.08)' : 'rgba(79,162,125,0.06)' }]}>
+              <Text style={[styles.brandBadgeText, { color: colors.primary }]}>Myfin</Text>
+            </View>
+          </View>
+
+          {/* ── Instructions ── */}
+          <GlassCard style={styles.instructionsCard} radius={RADIUS.lg}>
+            <Text style={[styles.instructionText, { color: colors.textMuted }]}>
+              {'● Export your transaction records as a CSV spreadsheet file that can be opened in Excel, Google Sheets, or any spreadsheet app.'}
+            </Text>
+            <Text style={[styles.instructionText, { color: colors.textMuted, marginTop: 10 }]}>
+              {'● Select a date range to export only the records you need, or export all data at once.'}
+            </Text>
+            <Text style={[styles.instructionText, { color: colors.textMuted, marginTop: 10 }]}>
+              {'● The exported file includes: Date, Type, Category, Account, Amount, and Notes for each transaction.'}
+            </Text>
+          </GlassCard>
+
+          {/* ── Export Range Selector ── */}
+          <Text style={[styles.sectionLabel, { color: colors.textDim }]}>EXPORT RANGE</Text>
+          <TouchableOpacity onPress={() => setShowRangeDropdown(!showRangeDropdown)} activeOpacity={0.85}>
+            <GlassCard style={styles.dropdownCard} radius={RADIUS.lg}>
+              <View style={styles.dropdownRow}>
+                <View style={styles.dropdownLeft}>
+                  <View style={[styles.iconCircle, { backgroundColor: 'rgba(79,162,125,0.15)' }]}>
+                    <Calendar size={16} color={colors.green} />
+                  </View>
+                  <Text style={[styles.dropdownLabel, { color: colors.text }]}>{rangeLabel}</Text>
+                </View>
+                <ChevronDown size={16} color={colors.textDim} style={showRangeDropdown ? { transform: [{ rotate: '180deg' }] } : undefined} />
+              </View>
+
+              {showRangeDropdown && (
+                <View style={[styles.dropdownList, { borderColor: colors.glassBorder }]}>
+                  {RANGE_OPTIONS.map((opt) => {
+                    const active = exportRange === opt.value;
+                    return (
+                      <TouchableOpacity
+                        key={opt.value}
+                        onPress={() => { setExportRange(opt.value); setShowRangeDropdown(false); }}
+                        style={styles.dropdownItem}
+                      >
+                        <Text style={[styles.dropdownItemText, { color: active ? colors.green : colors.textMuted }]}>
+                          {opt.label}
+                        </Text>
+                        {active && <View style={[styles.activeDot, { backgroundColor: colors.green }]} />}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </GlassCard>
+          </TouchableOpacity>
+
+          {/* ── Custom Date Range ── */}
+          {exportRange === 'custom' && (
+            <View style={styles.dateRangeContainer}>
+              <TouchableOpacity style={{ flex: 1 }} onPress={() => setShowFromPicker(true)} activeOpacity={0.85}>
+                <GlassCard style={styles.dateCard} radius={RADIUS.md}>
+                  <Text style={[styles.dateLabel, { color: colors.textDim }]}>FROM</Text>
+                  <Text style={[styles.dateValue, { color: colors.text }]}>{prettyDate(fromDate)}</Text>
+                </GlassCard>
+              </TouchableOpacity>
+              <View style={[styles.dateArrow, { backgroundColor: colors.textDim + '20' }]}>
+                <ArrowLeft size={14} color={colors.textDim} style={{ transform: [{ scaleX: -1 }] }} />
+              </View>
+              <TouchableOpacity style={{ flex: 1 }} onPress={() => setShowToPicker(true)} activeOpacity={0.85}>
+                <GlassCard style={styles.dateCard} radius={RADIUS.md}>
+                  <Text style={[styles.dateLabel, { color: colors.textDim }]}>TO</Text>
+                  <Text style={[styles.dateValue, { color: colors.text }]}>{prettyDate(toDate)}</Text>
+                </GlassCard>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* ── Directory Info ── */}
+          {directoryUri && (
+            <View style={[styles.dirInfo, { backgroundColor: isDark ? 'rgba(79,162,125,0.06)' : 'rgba(79,162,125,0.05)', borderColor: colors.glassBorder }]}>
+              <FolderOpen size={14} color={colors.green} />
+              <Text style={[styles.dirInfoText, { color: colors.textMuted }]} numberOfLines={1}>
+                {directoryName || 'Selected folder'}
+              </Text>
+            </View>
+          )}
+
+          {/* ── Action Buttons ── */}
+          <View style={{ gap: 10, marginTop: SPACE.lg }}>
+            <TouchableOpacity
+              onPress={exportData}
+              activeOpacity={0.85}
+              style={[styles.actionBtn, styles.actionBtnPrimary, { borderColor: colors.primary + '30' }]}
+              disabled={isExporting}
+            >
+              <Download size={18} color={colors.primary} />
+              <Text style={[styles.actionBtnText, { color: colors.primary }]}>
+                {isExporting ? 'EXPORTING...' : 'EXPORT NOW'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={selectDirectory}
+              activeOpacity={0.85}
+              style={[styles.actionBtn, { borderColor: colors.primary + '20' }]}
+            >
+              <FolderOpen size={18} color={colors.primary} />
+              <Text style={[styles.actionBtnText, { color: colors.primary }]}>SELECT/CHANGE DIRECTORY</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* ── Footer Note ── */}
+          <View style={styles.footerNote}>
+            <InformationCircle size={16} color={colors.textDim} />
+            <Text style={[styles.footerNoteText, { color: colors.textDim }]}>
+              Myfin will export your records as a CSV file to your selected directory.
+            </Text>
+          </View>
+
+        </ScrollView>
+      </SafeAreaView>
+
+      {/* ── Calendar Modals ── */}
+      <CalendarPicker
+        visible={showFromPicker}
+        onClose={() => setShowFromPicker(false)}
+        onSelect={(d) => { setFromDate(d); setShowFromPicker(false); }}
+        initialDate={fromDate}
+        colors={colors}
+        isDark={isDark}
+      />
+      <CalendarPicker
+        visible={showToPicker}
+        onClose={() => setShowToPicker(false)}
+        onSelect={(d) => { setToDate(d); setShowToPicker(false); }}
+        initialDate={toDate}
+        colors={colors}
+        isDark={isDark}
+      />
+    </GlassBackground>
+  );
+}
+
+/* ─────────────── Styles ─────────────── */
+const styles = StyleSheet.create({
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: SPACE.lg,
+    paddingTop: 12,
+    paddingBottom: 16,
+  },
+  title: { fontSize: 22, ...FONT.headingBold },
+  backBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+  },
+
+  /* Illustration */
+  illustration: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SPACE.xl,
+    gap: 0,
+  },
+  fileIcon: {
+    width: 80,
+    height: 96,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+  },
+  fileIconInner: { width: '100%', gap: 6 },
+  fileLine: {
+    height: 3,
+    borderRadius: 2,
+    width: '80%',
+  },
+  fileExt: { fontSize: 10, ...FONT.bold, marginTop: 8 },
+  connectorDots: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginHorizontal: 10,
+  },
+  dot: { width: 5, height: 5, borderRadius: 3 },
+  brandBadge: {
+    borderWidth: 1.5,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  brandBadgeText: { fontSize: 18, ...FONT.headingBold },
+
+  /* Instructions */
+  instructionsCard: {
+    padding: SPACE.md,
+    marginBottom: SPACE.md,
+  },
+  instructionText: { fontSize: 12, ...FONT.body, lineHeight: 18 },
+
+  /* Section label */
+  sectionLabel: {
+    fontSize: 10,
+    ...FONT.bold,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    marginBottom: 6,
+    marginTop: SPACE.sm,
+    marginLeft: 4,
+  },
+
+  /* Dropdown */
+  dropdownCard: {
+    paddingVertical: 12,
+    paddingHorizontal: SPACE.sm,
+  },
+  dropdownRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dropdownLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  iconCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dropdownLabel: { fontSize: 13, ...FONT.semibold },
+  dropdownList: {
+    marginTop: 10,
+    borderTopWidth: 1,
+    paddingTop: 8,
+    gap: 2,
+  },
+  dropdownItem: {
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dropdownItemText: { fontSize: 13, ...FONT.semibold },
+  activeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+
+  /* Date range */
+  dateRangeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: SPACE.sm,
+  },
+  dateCard: {
+    paddingVertical: 10,
+    paddingHorizontal: SPACE.sm,
+    alignItems: 'center',
+  },
+  dateLabel: { fontSize: 9, ...FONT.bold, letterSpacing: 1, marginBottom: 2 },
+  dateValue: { fontSize: 12, ...FONT.semibold },
+  dateArrow: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  /* Directory info */
+  dirInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    marginTop: SPACE.sm,
+  },
+  dirInfoText: { fontSize: 11, ...FONT.body, flex: 1 },
+
+  /* Action buttons */
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 14,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1.5,
+  },
+  actionBtnPrimary: {
+    borderWidth: 2,
+  },
+  actionBtnText: { fontSize: 14, ...FONT.bold, letterSpacing: 1 },
+
+  /* Footer */
+  footerNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: SPACE.xl,
+    paddingHorizontal: 4,
+  },
+  footerNoteText: { fontSize: 11, ...FONT.body, flex: 1 },
+});
