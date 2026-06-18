@@ -18,6 +18,10 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Native projects (managed via Continuous Native Generation / expo prebuild)
+/android
+/ios
+
 # Metro
 .metro-health-check*
 .metro-cache/
