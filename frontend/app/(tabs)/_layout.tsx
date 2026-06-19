@@ -9,8 +9,8 @@ import { useRouter } from 'expo-router';
 
 const SCREEN_W = Dimensions.get('window').width;
 const BAR_H = 60;
-const FAB_SIZE = 54;
-const CUTOUT_SIZE = 70;
+const FAB_SIZE = 62;
+const CUTOUT_SIZE = FAB_SIZE + 8; // 4px ring around the FAB
 const BOTTOM_OFFSET = 46; // Moved up from 32 to raise the bar and FAB
 
 const ICON_MAP: Record<string, any> = {
@@ -103,7 +103,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
             },
           ]}
         >
-          <Plus size={26} color="#fff" strokeWidth={2.5} />
+          <Plus size={28} color={colors.accentOn} strokeWidth={2.6} />
         </TouchableOpacity>
       </View>
     </View>
@@ -186,17 +186,17 @@ const styles = StyleSheet.create({
   },
   cutoutRing: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: CUTOUT_SIZE / 2,
+    borderRadius: 24,
   },
   fab: {
     width: FAB_SIZE,
     height: FAB_SIZE,
-    borderRadius: FAB_SIZE / 2,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOpacity: 0.45,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 10,
   },
 });

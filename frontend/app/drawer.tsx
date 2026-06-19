@@ -89,8 +89,8 @@ export default function Drawer() {
                 <GlassCard style={styles.item} radius={RADIUS.lg}>
                   <View style={styles.itemRow}>
                     <View style={styles.itemLeft}>
-                      <View style={[styles.itemIcon, { backgroundColor: 'rgba(99,102,241,0.15)' }]}>
-                        <Moon size={16} color="#818CF8" />
+                      <View style={[styles.itemIcon, { backgroundColor: colors.limeDim }]}>
+                        <Moon size={16} color={colors.accent} />
                       </View>
                       <Text style={[styles.itemLabel, { color: colors.text }]}>Theme</Text>
                     </View>
@@ -106,7 +106,7 @@ export default function Drawer() {
                         const active = themePreference === pref;
                         return (
                           <TouchableOpacity key={pref} onPress={() => selectTheme(pref)} style={styles.dropdownItem}>
-                            <Text style={[styles.itemLabel, { color: active ? '#818CF8' : colors.textMuted }]}>{label}</Text>
+                            <Text style={[styles.itemLabel, { color: active ? colors.accent : colors.textMuted }]}>{label}</Text>
                           </TouchableOpacity>
                         );
                       })}
@@ -120,8 +120,8 @@ export default function Drawer() {
                 <GlassCard style={styles.item} radius={RADIUS.lg}>
                   <View style={styles.itemRow}>
                     <View style={styles.itemLeft}>
-                      <View style={[styles.itemIcon, { backgroundColor: 'rgba(99,102,241,0.15)' }]}>
-                        <DollarSign size={16} color="#818CF8" />
+                      <View style={[styles.itemIcon, { backgroundColor: colors.limeDim }]}>
+                        <DollarSign size={16} color={colors.accent} />
                       </View>
                       <Text style={[styles.itemLabel, { color: colors.text }]}>Currency</Text>
                     </View>
@@ -137,7 +137,7 @@ export default function Drawer() {
                           const active = settings?.currency === cur.code;
                           return (
                             <TouchableOpacity key={cur.code} onPress={() => selectCurrency(cur.code)} style={styles.dropdownItem}>
-                              <Text style={[styles.itemLabel, { color: active ? '#818CF8' : colors.textMuted }]}>
+                              <Text style={[styles.itemLabel, { color: active ? colors.accent : colors.textMuted }]}>
                                 {cur.symbol}  {cur.name} ({cur.code})
                               </Text>
                             </TouchableOpacity>
@@ -154,8 +154,8 @@ export default function Drawer() {
                 <GlassCard style={styles.item} radius={RADIUS.lg}>
                   <View style={styles.itemRow}>
                     <View style={styles.itemLeft}>
-                      <View style={[styles.itemIcon, { backgroundColor: 'rgba(99,102,241,0.15)' }]}>
-                        <Settings size={16} color="#818CF8" />
+                      <View style={[styles.itemIcon, { backgroundColor: colors.limeDim }]}>
+                        <Settings size={16} color={colors.accent} />
                       </View>
                       <View>
                         <Text style={[styles.itemLabel, { color: colors.text }]}>More settings</Text>

@@ -197,6 +197,6 @@ const styles = StyleSheet.create({
   txRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, paddingVertical: 14 },
   txTitle: { fontSize: 15, ...FONT.semibold },
   txSub: { fontSize: 12, ...FONT.body, marginTop: 4 },
-  txAmount: { fontSize: 15, ...FONT.semibold },
+  txAmount: { fontSize: 15, ...FONT.monoSemibold },
   txSep: { height: 1, marginHorizontal: 12 },
 });

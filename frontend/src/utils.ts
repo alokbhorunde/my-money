@@ -21,13 +21,45 @@ export const CURRENCIES: { code: string; symbol: string; name: string }[] = [
   { code: 'THB', symbol: '฿', name: 'Thai Baht' },
 ];
 
+// Indian digit grouping (e.g. 95860671 -> "9,58,60,671"). Implemented manually so it
+// is reliable across Hermes/JSC without depending on Intl locale data.
+function groupIndian(intStr: string): string {
+  if (intStr.length <= 3) return intStr;
+  const last3 = intStr.slice(-3);
+  const rest = intStr.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return `${rest},${last3}`;
+}
+
+// Full amount, never truncated. Expense prefixed "−", income (signed +) prefixed "+".
 export function formatMoney(symbol: string, amount: number, signed = false, noDecimals = false) {
-  const sign = signed && amount > 0 ? '+' : amount < 0 ? '-' : '';
-  const opts: Intl.NumberFormatOptions = noDecimals 
-    ? { maximumFractionDigits: 0 } 
-    : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-  const v = Math.abs(amount).toLocaleString(undefined, opts);
-  return `${sign}${symbol}${v}`;
+  const sign = amount < 0 ? '−' : signed && amount > 0 ? '+' : '';
+  const abs = Math.abs(amount);
+  let body: string;
+  if (noDecimals) {
+    body = groupIndian(Math.round(abs).toString());
+  } else {
+    const fixed = abs.toFixed(2);
+    const [int, dec] = fixed.split('.');
+    body = `${groupIndian(int)}.${dec}`;
+  }
+  return `${sign}${symbol}${body}`;
+}
+
+// Compact, abbreviated amount for summary tiles (Indian scale: k / L / Cr).
+// e.g. ₹9.59Cr, ₹95.9L, ₹48.3k. Full value should remain available on tap.
+export function abbreviateMoney(symbol: string, amount: number, signed = false) {
+  const sign = amount < 0 ? '−' : signed && amount > 0 ? '+' : '';
+  const abs = Math.abs(amount);
+  const fmt = (val: number, suffix: string) => {
+    const decimals = val < 10 ? 2 : 1;
+    let s = val.toFixed(decimals);
+    if (s.endsWith('.0') || s.endsWith('.00')) s = s.slice(0, s.indexOf('.'));
+    return `${sign}${symbol}${s}${suffix}`;
+  };
+  if (abs >= 1e7) return fmt(abs / 1e7, 'Cr');
+  if (abs >= 1e5) return fmt(abs / 1e5, 'L');
+  if (abs >= 1e3) return fmt(abs / 1e3, 'k');
+  return `${sign}${symbol}${groupIndian(Math.round(abs).toString())}`;
 }
 
 export function monthKey(d: Date) {

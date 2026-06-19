@@ -47,7 +47,7 @@ export default function AnalyticsScreen() {
                 testID="analytics-toggle"
                 value={on}
                 onValueChange={setOn}
-                trackColor={{ true: colors.primary, false: colors.glassBorder }}
+                trackColor={{ true: colors.accentFill, false: colors.glassBorder }}
                 thumbColor={on ? colors.bg : colors.textDim}
               />
             </View>
@@ -55,7 +55,7 @@ export default function AnalyticsScreen() {
 
           <View style={styles.checkRow}>
             <TouchableOpacity testID="analytics-agree" onPress={() => setAgree((v) => !v)} style={{ padding: 4 }}>
-              <View style={[styles.checkbox, agree && { backgroundColor: colors.primary, borderColor: colors.primary }, !agree && { borderColor: colors.textMuted }]}>
+              <View style={[styles.checkbox, agree && { backgroundColor: colors.accentFill, borderColor: colors.accentFill }, !agree && { borderColor: colors.textMuted }]}>
                 {agree && <View style={[styles.dot, { backgroundColor: colors.bg }]} />}
               </View>
             </TouchableOpacity>
@@ -85,12 +85,12 @@ export default function AnalyticsScreen() {
           <TouchableOpacity
             testID="onboarding-analytics-next"
             onPress={next}
-            style={[styles.cta, { backgroundColor: colors.primary, shadowColor: isDark ? colors.primary : 'rgba(0,0,0,0.3)' }, !agree && { opacity: 0.45 }]}
+            style={[styles.cta, { backgroundColor: colors.accentFill, shadowColor: colors.accentFill }, !agree && { opacity: 0.45 }]}
             disabled={!agree}
             activeOpacity={0.85}
           >
-            <Text style={[styles.ctaText, { color: isDark ? colors.bgDeep : colors.bg }]}>Continue</Text>
-            <ArrowRight size={20} color={isDark ? colors.bgDeep : colors.bg} />
+            <Text style={[styles.ctaText, { color: colors.accentOn }]}>Continue</Text>
+            <ArrowRight size={20} color={colors.accentOn} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>
