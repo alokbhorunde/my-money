@@ -79,7 +79,7 @@ const STEPS: TutorialStep[] = [
     key: 'records',
     target: 'records',
     Icon: Receipt,
-    iconColor: '#818CF8',
+    iconColor: '#CDF348',
     title: 'Records',
     description: 'View all your transactions organized by date. Track your daily spending and income at a glance.',
     tooltipPosition: 'above',
@@ -229,7 +229,7 @@ export default function SpotlightTutorial({ visible, onComplete }: Props) {
               width: spotW + 6,
               height: spotH + 6,
               borderRadius: spotR + 3,
-              borderColor: '#818CF8',
+              borderColor: colors.accent,
               transform: [{ scale: pulseAnim }],
             },
           ]}
@@ -266,7 +266,7 @@ export default function SpotlightTutorial({ visible, onComplete }: Props) {
                 key={s.key}
                 style={[
                   styles.dot,
-                  { backgroundColor: idx === step ? '#818CF8' : colors.glassBorder },
+                  { backgroundColor: idx === step ? colors.accent : colors.glassBorder },
                   idx === step && styles.dotActive,
                 ]}
               />
@@ -280,11 +280,11 @@ export default function SpotlightTutorial({ visible, onComplete }: Props) {
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleNext}
-              style={[styles.nextBtn, { backgroundColor: '#818CF8' }]}
+              style={[styles.nextBtn, { backgroundColor: colors.accentFill }]}
               activeOpacity={0.85}
             >
-              <Text style={styles.nextText}>{isLast ? 'Got it!' : 'Next'}</Text>
-              {!isLast && <ArrowRight size={16} color="#fff" />}
+              <Text style={[styles.nextText, { color: colors.accentOn }]}>{isLast ? 'Got it!' : 'Next'}</Text>
+              {!isLast && <ArrowRight size={16} color={colors.accentOn} />}
             </TouchableOpacity>
           </View>
 

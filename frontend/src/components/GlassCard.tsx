@@ -16,16 +16,24 @@ interface Props {
 export default function GlassCard({ children, style, intensity = 80, radius = RADIUS.lg, testID, strong = false }: Props) {
   const { colors, isDark } = useTheme();
 
+  // Elevation model: dark = translucent fill + hairline border, NO drop shadow.
+  // light = solid white + hairline border + soft shadow (stronger when raised).
+  const elevation = isDark
+    ? { shadowOpacity: 0, elevation: 0 }
+    : strong
+      ? { shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 }
+      : { shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 };
+
   return (
     <View
       testID={testID}
       style={[
-        styles.outer, 
-        { 
+        styles.outer,
+        {
           borderRadius: radius,
           borderColor: colors.glassBorder,
-          shadowColor: isDark ? '#000' : 'rgba(0,0,0,0.15)',
-        }, 
+        },
+        elevation,
         style
       ]}
     >
@@ -45,10 +53,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     backgroundColor: 'transparent',
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 6,
   },
   webBg: {
     // @ts-ignore

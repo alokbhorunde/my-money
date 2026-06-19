@@ -160,16 +160,16 @@ function CalendarPicker({ visible, onClose, onSelect, initialDate, colors, isDar
                   key={`d${day}`}
                   style={[
                     calStyles.cell,
-                    isSelected && { backgroundColor: '#818CF8', borderRadius: 20 },
-                    isToday && !isSelected && { borderWidth: 1, borderColor: '#818CF8', borderRadius: 20 },
+                    isSelected && { backgroundColor: colors.accentFill, borderRadius: 20 },
+                    isToday && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 20 },
                   ]}
                   onPress={() => selectDay(day)}
                   activeOpacity={0.7}
                 >
                   <Text style={[
                     calStyles.cellText,
-                    { color: isSelected ? '#fff' : colors.text },
-                    isToday && !isSelected && { color: '#818CF8' },
+                    { color: isSelected ? colors.accentOn : colors.text },
+                    isToday && !isSelected && { color: colors.accent },
                   ]}>{day}</Text>
                 </TouchableOpacity>
               );
@@ -181,8 +181,8 @@ function CalendarPicker({ visible, onClose, onSelect, initialDate, colors, isDar
             <TouchableOpacity onPress={cancel} style={[calStyles.actionBtn, { borderColor: colors.glassBorder, borderWidth: 1 }]}>
               <Text style={[calStyles.actionText, { color: colors.textDim }]}>CANCEL</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={confirm} style={[calStyles.actionBtn, { backgroundColor: '#818CF8' }]}>
-              <Text style={[calStyles.actionText, { color: '#fff' }]}>SELECT</Text>
+            <TouchableOpacity onPress={confirm} style={[calStyles.actionBtn, { backgroundColor: colors.accentFill }]}>
+              <Text style={[calStyles.actionText, { color: colors.accentOn }]}>SELECT</Text>
             </TouchableOpacity>
           </View>
         </Animated.View>
@@ -469,7 +469,7 @@ export default function BackupRestoreScreen() {
 
           {/* ── Illustration ── */}
           <View style={styles.illustration}>
-            <View style={[styles.fileIcon, { backgroundColor: isDark ? 'rgba(129,140,248,0.12)' : 'rgba(129,140,248,0.10)', borderColor: colors.glassBorder }]}>
+            <View style={[styles.fileIcon, { backgroundColor: colors.limeDim, borderColor: colors.glassBorder }]}>
               <View style={styles.fileIconInner}>
                 <View style={[styles.fileLine, { backgroundColor: colors.primary + '30' }]} />
                 <View style={[styles.fileLine, { backgroundColor: colors.primary + '20', width: '60%' }]} />
@@ -481,7 +481,7 @@ export default function BackupRestoreScreen() {
               <View style={[styles.dot, { backgroundColor: colors.textDim + '40' }]} />
               <View style={[styles.dot, { backgroundColor: colors.textDim + '60' }]} />
             </View>
-            <View style={[styles.brandBadge, { borderColor: '#818CF8', backgroundColor: isDark ? 'rgba(129,140,248,0.08)' : 'rgba(129,140,248,0.06)' }]}>
+            <View style={[styles.brandBadge, { borderColor: colors.accent, backgroundColor: colors.limeDim }]}>
               <Logo size={22} style={{ borderRadius: 6, overflow: 'hidden' }} />
               <Text style={[styles.brandBadgeText, { color: colors.primary }]}>Myfin</Text>
             </View>
@@ -506,8 +506,8 @@ export default function BackupRestoreScreen() {
             <GlassCard style={styles.dropdownCard} radius={RADIUS.lg}>
               <View style={styles.dropdownRow}>
                 <View style={styles.dropdownLeft}>
-                  <View style={[styles.iconCircle, { backgroundColor: 'rgba(129,140,248,0.15)' }]}>
-                    <Calendar size={16} color="#818CF8" />
+                  <View style={[styles.iconCircle, { backgroundColor: colors.limeDim }]}>
+                    <Calendar size={16} color={colors.accent} />
                   </View>
                   <Text style={[styles.dropdownLabel, { color: colors.text }]}>{rangeLabel}</Text>
                 </View>
@@ -524,7 +524,7 @@ export default function BackupRestoreScreen() {
                         onPress={() => { setBackupRange(opt.value); setShowRangeDropdown(false); }}
                         style={styles.dropdownItem}
                       >
-                        <Text style={[styles.dropdownItemText, { color: active ? '#818CF8' : colors.textMuted }]}>
+                        <Text style={[styles.dropdownItemText, { color: active ? colors.accent : colors.textMuted }]}>
                           {opt.label}
                         </Text>
                         {active && <View style={styles.activeDot} />}
@@ -559,8 +559,8 @@ export default function BackupRestoreScreen() {
 
           {/* ── Directory Info ── */}
           {directoryUri && (
-            <View style={[styles.dirInfo, { backgroundColor: isDark ? 'rgba(129,140,248,0.06)' : 'rgba(129,140,248,0.05)', borderColor: colors.glassBorder }]}>
-              <FolderOpen size={14} color="#818CF8" />
+            <View style={[styles.dirInfo, { backgroundColor: colors.limeDim, borderColor: colors.glassBorder }]}>
+              <FolderOpen size={14} color={colors.accent} />
               <Text style={[styles.dirInfoText, { color: colors.textMuted }]} numberOfLines={1}>
                 {directoryName || 'Selected folder'}
               </Text>
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#818CF8',
+    backgroundColor: '#CDF348',
   },
 
   /* Date range */

@@ -72,7 +72,7 @@ export default function ReminderScreen() {
                 testID="onboarding-reminder-toggle"
                 value={on}
                 onValueChange={handleToggle}
-                trackColor={{ true: colors.primary, false: colors.glassBorder }}
+                trackColor={{ true: colors.accentFill, false: colors.glassBorder }}
                 thumbColor={on ? colors.bg : colors.textDim}
               />
             </View>
@@ -84,9 +84,9 @@ export default function ReminderScreen() {
             <ArrowLeft size={20} color={colors.primary} />
             <Text style={[styles.ghostText, { color: colors.primary }]}>Back</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="onboarding-reminder-next" onPress={next} style={[styles.cta, { backgroundColor: colors.primary, shadowColor: isDark ? colors.primary : 'rgba(0,0,0,0.3)' }]} activeOpacity={0.85}>
-            <Text style={[styles.ctaText, { color: isDark ? colors.bgDeep : colors.bg }]}>Next</Text>
-            <ArrowRight size={20} color={isDark ? colors.bgDeep : colors.bg} />
+          <TouchableOpacity testID="onboarding-reminder-next" onPress={next} style={[styles.cta, { backgroundColor: colors.accentFill, shadowColor: colors.accentFill }]} activeOpacity={0.85}>
+            <Text style={[styles.ctaText, { color: colors.accentOn }]}>Next</Text>
+            <ArrowRight size={20} color={colors.accentOn} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>

@@ -11,7 +11,7 @@ import SpotlightTutorial, { shouldShowTutorial } from '../../src/components/Spot
 import Brand from '../../src/components/Brand';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Account, Category, Transaction, deleteTransaction, getAccounts, getCategories, getSettings, getTransactions, Settings } from '../../src/storage';
-import { dayLabel, formatMoney, isSameMonth, monthLabel, shiftMonth } from '../../src/utils';
+import { abbreviateMoney, dayLabel, formatMoney, isSameMonth, monthLabel, shiftMonth } from '../../src/utils';
 import { useTheme } from '../../src/ThemeContext';
 
 export default function RecordsScreen() {
@@ -121,21 +121,21 @@ export default function RecordsScreen() {
               <View style={styles.summaryCol}>
                 <Text style={[styles.summaryLabel, { color: colors.textDim }]}>Expense</Text>
                 <Text style={[styles.summaryVal, { color: colors.red }]} testID="sum-expense" numberOfLines={1}>
-                  {formatMoney(sym, totals.exp, false, true)}
+                  {abbreviateMoney(sym, totals.exp)}
                 </Text>
               </View>
               <View style={[styles.summaryDivider, { backgroundColor: colors.glassBorder }]} />
               <View style={styles.summaryCol}>
                 <Text style={[styles.summaryLabel, { color: colors.textDim }]}>Income</Text>
                 <Text style={[styles.summaryVal, { color: colors.income }]} testID="sum-income" numberOfLines={1}>
-                  {formatMoney(sym, totals.inc, false, true)}
+                  {abbreviateMoney(sym, totals.inc)}
                 </Text>
               </View>
               <View style={[styles.summaryDivider, { backgroundColor: colors.glassBorder }]} />
               <View style={styles.summaryCol}>
                 <Text style={[styles.summaryLabel, { color: colors.textDim }]}>Total</Text>
-                <Text style={[styles.summaryVal, { color: totals.total >= 0 ? colors.primary : colors.red }]} testID="sum-total" numberOfLines={1}>
-                  {formatMoney(sym, totals.total, true, true)}
+                <Text style={[styles.summaryVal, { color: totals.total >= 0 ? colors.text : colors.red }]} testID="sum-total" numberOfLines={1}>
+                  {abbreviateMoney(sym, totals.total, true)}
                 </Text>
               </View>
             </View>
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: 'row', alignItems: 'center' },
   summaryCol: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
   summaryLabel: { fontSize: 11, ...FONT.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
-  summaryVal: { fontSize: 13, ...FONT.headingBold, marginTop: 6 },
+  summaryVal: { fontSize: 15, ...FONT.monoBold, marginTop: 6 },
   summaryDivider: { width: 1, height: 40, marginHorizontal: 4 },
   sectionTitle: { fontSize: 12, ...FONT.semibold, letterSpacing: 0.5, textTransform: 'uppercase', marginLeft: 4, marginBottom: 8 },
   filterBtn: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 28, borderWidth: 1 },
@@ -241,6 +241,6 @@ const styles = StyleSheet.create({
   txRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, paddingVertical: 14 },
   txTitle: { fontSize: 15, ...FONT.semibold },
   txSub: { fontSize: 12, ...FONT.body, marginTop: 4 },
-  txAmount: { fontSize: 15, ...FONT.semibold },
+  txAmount: { fontSize: 15, ...FONT.monoSemibold },
   txSep: { height: 1, marginHorizontal: 12 },
 });

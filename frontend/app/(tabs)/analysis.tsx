@@ -391,7 +391,7 @@ const s = StyleSheet.create({
   summaryRow: { flexDirection: 'row', alignItems: 'center' },
   summaryCol: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
   sumLabel: { fontSize: 11, ...FONT.bold, letterSpacing: 1.2 },
-  sumVal: { fontSize: 13, ...FONT.headingBold, marginTop: 6 },
+  sumVal: { fontSize: 15, ...FONT.monoBold, marginTop: 6 },
   divider: { width: 1, height: 40, marginHorizontal: 4 },
   // Sections Grid
   gridContainer: {
@@ -423,7 +423,7 @@ const s = StyleSheet.create({
   // Chart
   chartCard: { padding: SPACE.md, marginBottom: SPACE.md, alignItems: 'center' },
   centerLabel: { fontSize: 12, ...FONT.semibold, letterSpacing: 0.5, textTransform: 'uppercase' },
-  centerVal: { fontSize: 15, ...FONT.headingBold, marginTop: 2 },
+  centerVal: { fontSize: 16, ...FONT.monoBold, marginTop: 2 },
   emptyT: { fontSize: 18, ...FONT.headingBold },
   emptyS: { marginTop: 6, textAlign: 'center', fontSize: 14, ...FONT.body },
   // Legend
@@ -435,7 +435,7 @@ const s = StyleSheet.create({
   // Breakdown
   bRow: { padding: SPACE.sm, marginBottom: 10 },
   bName: { fontSize: 14, ...FONT.semibold },
-  bAmount: { fontSize: 14, ...FONT.bold },
+  bAmount: { fontSize: 14, ...FONT.monoSemibold },
   barBg: { height: 6, borderRadius: 3, marginTop: 8, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3 },
   bPct: { fontSize: 12, ...FONT.semibold, marginTop: 6 },
@@ -452,5 +452,5 @@ const s = StyleSheet.create({
   calAmt: { fontSize: 9, ...FONT.bold, marginTop: 1 },
   // Account
   accSub: { fontSize: 12, ...FONT.body },
-  accVal: { fontSize: 12, ...FONT.bold },
+  accVal: { fontSize: 12, ...FONT.monoSemibold },
 });

@@ -156,16 +156,16 @@ function CalendarPicker({ visible, onClose, onSelect, initialDate, colors, isDar
                   key={`d${day}`}
                   style={[
                     calStyles.cell,
-                    isSelected && { backgroundColor: '#818CF8', borderRadius: 20 },
-                    isToday && !isSelected && { borderWidth: 1, borderColor: '#818CF8', borderRadius: 20 },
+                    isSelected && { backgroundColor: colors.accentFill, borderRadius: 20 },
+                    isToday && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 20 },
                   ]}
                   onPress={() => selectDay(day)}
                   activeOpacity={0.7}
                 >
                   <Text style={[
                     calStyles.cellText,
-                    { color: isSelected ? '#fff' : colors.text },
-                    isToday && !isSelected && { color: '#818CF8' },
+                    { color: isSelected ? colors.accentOn : colors.text },
+                    isToday && !isSelected && { color: colors.accent },
                   ]}>{day}</Text>
                 </TouchableOpacity>
               );
@@ -177,8 +177,8 @@ function CalendarPicker({ visible, onClose, onSelect, initialDate, colors, isDar
             <TouchableOpacity onPress={cancel} style={[calStyles.actionBtn, { borderColor: colors.glassBorder, borderWidth: 1 }]}>
               <Text style={[calStyles.actionText, { color: colors.textDim }]}>CANCEL</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={confirm} style={[calStyles.actionBtn, { backgroundColor: '#818CF8' }]}>
-              <Text style={[calStyles.actionText, { color: '#fff' }]}>SELECT</Text>
+            <TouchableOpacity onPress={confirm} style={[calStyles.actionBtn, { backgroundColor: colors.accentFill }]}>
+              <Text style={[calStyles.actionText, { color: colors.accentOn }]}>SELECT</Text>
             </TouchableOpacity>
           </View>
         </Animated.View>

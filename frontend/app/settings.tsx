@@ -118,15 +118,15 @@ export default function SettingsScreen() {
           <GlassCard style={styles.item} radius={RADIUS.lg}>
             <View style={styles.itemRow}>
               <View style={styles.itemLeft}>
-                <View style={[styles.itemIcon, { backgroundColor: 'rgba(99,102,241,0.15)' }]}>
-                  <Bell size={16} color="#818CF8" />
+                <View style={[styles.itemIcon, { backgroundColor: colors.limeDim }]}>
+                  <Bell size={16} color={colors.accent} />
                 </View>
                 <Text style={[styles.itemLabel, { color: colors.text }]}>Notifications</Text>
               </View>
               <Switch
                 value={settings?.reminderEnabled ?? false}
                 onValueChange={toggleNotifications}
-                trackColor={{ false: colors.divider, true: '#818CF8' }}
+                trackColor={{ false: colors.divider, true: colors.accentFill }}
                 thumbColor="#fff"
               />
             </View>
@@ -167,14 +167,14 @@ export default function SettingsScreen() {
 }
 
 function SettingsNavItem({ Icon, label, onPress, danger, colors }: any) {
-  const iconBg = danger ? 'rgba(217,107,95,0.16)' : colors.keyAction;
-  const iconColor = danger ? '#D96B5F' : colors.primary;
-  const textColor = danger ? '#D96B5F' : colors.text;
+  const iconBg = danger ? colors.coralDim : colors.keyAction;
+  const iconColor = danger ? colors.coral : colors.primary;
+  const textColor = danger ? colors.coral : colors.text;
 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
       <GlassCard
-        style={[styles.item, danger && { borderColor: 'rgba(217,107,95,0.2)' }]}
+        style={[styles.item, danger && { borderColor: colors.coralDim }]}
         radius={RADIUS.lg}
       >
         <View style={styles.itemRow}>
@@ -184,7 +184,7 @@ function SettingsNavItem({ Icon, label, onPress, danger, colors }: any) {
             </View>
             <Text style={[styles.itemLabel, { color: textColor }]}>{label}</Text>
           </View>
-          <ChevronRight size={16} color={danger ? '#D96B5F' : colors.textDim} />
+          <ChevronRight size={16} color={danger ? colors.coral : colors.textDim} />
         </View>
       </GlassCard>
     </TouchableOpacity>

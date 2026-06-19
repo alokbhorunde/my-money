@@ -9,7 +9,7 @@ import IconCircle from '../../src/components/IconCircle';
 import BottomActionSheet from '../../src/components/BottomActionSheet';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Account, Transaction, getAccounts, getSettings, getTransactions, saveAccounts, Settings } from '../../src/storage';
-import { formatMoney } from '../../src/utils';
+import { abbreviateMoney, formatMoney } from '../../src/utils';
 import { useTheme } from '../../src/ThemeContext';
 
 export default function AccountsScreen() {
@@ -82,7 +82,7 @@ export default function AccountsScreen() {
         <ScrollView contentContainerStyle={{ paddingBottom: 160, paddingHorizontal: SPACE.lg }} showsVerticalScrollIndicator={false}>
           <GlassCard style={styles.summary} radius={RADIUS.xl} strong>
             <Text style={[styles.sumLabel, { color: colors.textDim }]}>Total Balance</Text>
-            <Text style={[styles.sumVal, { color: total >= 0 ? colors.primary : colors.red }]} numberOfLines={1} adjustsFontSizeToFit>{formatMoney(sym, total, true)}</Text>
+            <Text style={[styles.sumVal, { color: total >= 0 ? colors.text : colors.red }]} numberOfLines={1} adjustsFontSizeToFit>{abbreviateMoney(sym, total, true)}</Text>
             <Text style={[styles.sumSub, { color: colors.textMuted }]}>{accounts.length} account{accounts.length === 1 ? '' : 's'}</Text>
           </GlassCard>
 
@@ -150,11 +150,11 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, ...FONT.headingBold },
   summary: { padding: SPACE.lg, marginBottom: SPACE.md },
   sumLabel: { fontSize: 11, ...FONT.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
-  sumVal: { fontSize: 28, ...FONT.headingBold, marginTop: 8 },
+  sumVal: { fontSize: 30, ...FONT.monoBold, marginTop: 8, letterSpacing: -1 },
   sumSub: { fontSize: 14, ...FONT.body, marginTop: 4 },
   row: { marginBottom: 10 },
   rowName: { fontSize: 15, ...FONT.semibold },
-  rowBal: { fontSize: 15, marginTop: 4, ...FONT.bold },
+  rowBal: { fontSize: 15, marginTop: 4, ...FONT.monoSemibold },
   moreBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   addBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,

@@ -55,7 +55,7 @@ export default function CurrencyScreen() {
                     <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>
                     <Text style={[styles.code, { color: colors.textDim }]}>{item.code}</Text>
                   </View>
-                  {active && <Check size={24} color={colors.primary} />}
+                  {active && <Check size={24} color={colors.accent} />}
                 </TouchableOpacity>
               );
             }}
@@ -63,9 +63,9 @@ export default function CurrencyScreen() {
         </GlassCard>
 
         <View style={styles.footer}>
-          <TouchableOpacity testID="onboarding-currency-next" onPress={next} style={[styles.cta, { backgroundColor: colors.primary, shadowColor: isDark ? colors.primary : 'rgba(0,0,0,0.3)' }]} activeOpacity={0.85}>
-            <Text style={[styles.ctaText, { color: isDark ? colors.bgDeep : colors.bg }]}>Next</Text>
-            <ArrowRight size={20} color={isDark ? colors.bgDeep : colors.bg} />
+          <TouchableOpacity testID="onboarding-currency-next" onPress={next} style={[styles.cta, { backgroundColor: colors.accentFill, shadowColor: colors.accentFill }]} activeOpacity={0.85}>
+            <Text style={[styles.ctaText, { color: colors.accentOn }]}>Next</Text>
+            <ArrowRight size={20} color={colors.accentOn} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>

@@ -44,7 +44,7 @@ export default function TutorialScreen() {
 
           <View style={styles.dots}>
             {SLIDES.map((s, idx) => (
-              <View key={s.key} style={[styles.dot, { backgroundColor: colors.glassBorder }, idx === i && [styles.dotActive, { backgroundColor: colors.primary }]]} />
+              <View key={s.key} style={[styles.dot, { backgroundColor: colors.glassBorder }, idx === i && [styles.dotActive, { backgroundColor: colors.accent }]]} />
             ))}
           </View>
         </View>
@@ -55,9 +55,9 @@ export default function TutorialScreen() {
               <Text style={[styles.ghostText, { color: colors.textMuted }]}>Skip</Text>
             </TouchableOpacity>
           ) : <View style={{ width: 80 }} />}
-          <TouchableOpacity testID="tutorial-next" onPress={next} style={[styles.cta, { backgroundColor: colors.primary, shadowColor: isDark ? colors.primary : 'rgba(0,0,0,0.3)' }]} activeOpacity={0.85}>
-            <Text style={[styles.ctaText, { color: isDark ? colors.bgDeep : colors.bg }]}>{last ? 'Start' : 'Next'}</Text>
-            <ArrowRight size={20} color={isDark ? colors.bgDeep : colors.bg} />
+          <TouchableOpacity testID="tutorial-next" onPress={next} style={[styles.cta, { backgroundColor: colors.accentFill, shadowColor: colors.accentFill }]} activeOpacity={0.85}>
+            <Text style={[styles.ctaText, { color: colors.accentOn }]}>{last ? 'Start' : 'Next'}</Text>
+            <ArrowRight size={20} color={colors.accentOn} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>

@@ -8,7 +8,7 @@ import GlassCard from '../../src/components/GlassCard';
 import IconCircle from '../../src/components/IconCircle';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { Budget, Category, Transaction, getBudgets, getCategories, getSettings, getTransactions, Settings } from '../../src/storage';
-import { formatMoney, isSameMonth, monthKey, monthLabel, shiftMonth } from '../../src/utils';
+import { abbreviateMoney, formatMoney, isSameMonth, monthKey, monthLabel, shiftMonth } from '../../src/utils';
 import { useTheme } from '../../src/ThemeContext';
 
 export default function BudgetsScreen() {
@@ -72,7 +72,7 @@ export default function BudgetsScreen() {
         <ScrollView contentContainerStyle={{ paddingBottom: 160, paddingHorizontal: SPACE.lg }} showsVerticalScrollIndicator={false}>
           <GlassCard style={styles.summary} radius={RADIUS.xl} strong>
             <Text style={[styles.sumLabel, { color: colors.textDim }]}>Monthly budget</Text>
-            <Text style={[styles.sumVal, { color: colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>{formatMoney(sym, totalBudget)}</Text>
+            <Text style={[styles.sumVal, { color: colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>{abbreviateMoney(sym, totalBudget)}</Text>
             <View style={styles.sumRow}>
               <Text style={[styles.spentLabel, { color: colors.textMuted }]}>Spent</Text>
               <Text style={[styles.spentVal, { color: totalSpent > totalBudget ? colors.red : colors.green }]}>
@@ -147,10 +147,10 @@ const styles = StyleSheet.create({
   iconBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
   summary: { padding: SPACE.lg, marginTop: SPACE.xs },
   sumLabel: { fontSize: 11, ...FONT.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
-  sumVal: { fontSize: 28, ...FONT.headingBold, marginTop: 8 },
+  sumVal: { fontSize: 30, ...FONT.monoBold, marginTop: 8, letterSpacing: -1 },
   sumRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, alignItems: 'center' },
   spentLabel: { fontSize: 12, ...FONT.semibold },
-  spentVal: { fontSize: 14, ...FONT.bold },
+  spentVal: { fontSize: 14, ...FONT.monoSemibold },
   barBg: { height: 8, borderRadius: 4, marginTop: 10, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
   sectionTitle: { fontSize: 12, letterSpacing: 1.2, ...FONT.bold, textTransform: 'uppercase', marginBottom: 12, marginLeft: 4 },
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   emptyS: { marginTop: 6, textAlign: 'center', fontSize: 14, ...FONT.body },
   row: { padding: SPACE.sm, marginBottom: 10 },
   rowName: { fontSize: 15, ...FONT.semibold },
-  rowAmount: { fontSize: 14, ...FONT.bold },
+  rowAmount: { fontSize: 14, ...FONT.monoSemibold },
   setBtn: { fontSize: 14, ...FONT.bold },
   barBgSmall: { height: 6, borderRadius: 3, marginTop: 8, overflow: 'hidden' },
   barFillSmall: { height: 6, borderRadius: 3 },
