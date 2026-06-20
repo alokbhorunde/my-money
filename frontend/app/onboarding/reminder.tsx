@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
   toggleTitle: { fontSize: 18, ...FONT.semibold },
   toggleSub: { fontSize: 14, ...FONT.body, marginTop: 4 },
   footer: { flexDirection: 'row', padding: SPACE.xl, gap: 12, alignItems: 'center' },
-  ghost: { paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 6, alignItems: 'center' },
+  ghost: { height: 56, paddingHorizontal: 16, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   ghostText: { fontSize: 16, ...FONT.semibold },
-  cta: { flex: 1, borderRadius: RADIUS.pill, paddingVertical: 18, paddingHorizontal: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, shadowOpacity: 0.4, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-  ctaText: { fontSize: 18, ...FONT.bold },
+  cta: { flex: 1, height: 56, borderRadius: RADIUS.pill, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  ctaText: { fontSize: 17, ...FONT.bold },
 });

@@ -30,6 +30,7 @@ export interface Budget {
   amount: number;
   month: string; // YYYY-MM
 }
+export type HomePeriod = 'day' | 'week' | 'month';
 export interface Settings {
   currency: string; // e.g. USD
   currencySymbol: string; // e.g. $
@@ -37,6 +38,7 @@ export interface Settings {
   analyticsEnabled: boolean;
   onboarded: boolean;
   themePreference: 'system' | 'light' | 'dark';
+  homePeriod: HomePeriod; // overview summary window
 }
 
 const KEYS = {
@@ -53,9 +55,10 @@ const DEFAULT_SETTINGS: Settings = {
   currency: 'INR',
   currencySymbol: '₹',
   reminderEnabled: false,
-  analyticsEnabled: true,
+  analyticsEnabled: false,
   onboarded: false,
   themePreference: 'system',
+  homePeriod: 'month',
 };
 
 const DEFAULT_ACCOUNTS: Account[] = [
@@ -90,7 +93,9 @@ async function setJSON<T>(key: string, value: T) {
 }
 
 export async function getSettings(): Promise<Settings> {
-  return getJSON(KEYS.settings, DEFAULT_SETTINGS);
+  const stored = await getJSON<Partial<Settings>>(KEYS.settings, DEFAULT_SETTINGS);
+  // Merge with defaults so settings added in later versions are always present.
+  return { ...DEFAULT_SETTINGS, ...stored };
 }
 export async function saveSettings(s: Settings) {
   await setJSON(KEYS.settings, s);

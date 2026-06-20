@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Pressable, FlatList, Platform, KeyboardAvoidingView, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { X, Check, Calendar, ArrowDownRight, ArrowUpRight, ArrowLeftRight, ChevronRight, ChevronLeft } from '../src/components/SmoothIcons';
+import { X, Check, Calendar, ArrowDownRight, ArrowUpRight, ArrowLeftRight, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Time } from '../src/components/SmoothIcons';
 import { formatMoney, monthLabel } from '../src/utils';
 import GlassBackground from '../src/components/GlassBackground';
 import GlassCard from '../src/components/GlassCard';
 import IconCircle from '../src/components/IconCircle';
-import { RADIUS, SPACE, FONT } from '../src/theme';
+import { RADIUS, SPACE, FONT, ThemeColors } from '../src/theme';
 import { Account, Category, addTransaction, getAccounts, getCategories, getSettings, Settings, TxType, getTransaction, updateTransaction } from '../src/storage';
 import { useTheme } from '../src/ThemeContext';
 
@@ -33,6 +33,20 @@ function safeEval(expr: string): number | null {
   } catch { return null; }
 }
 
+function TimeUnit({ value, onUp, onDown, colors }: { value: string; onUp: () => void; onDown: () => void; colors: ThemeColors }) {
+  return (
+    <View style={styles.timeUnit}>
+      <TouchableOpacity onPress={onUp} style={[styles.timeStep, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]} hitSlop={6}>
+        <ChevronUp size={16} color={colors.primary} />
+      </TouchableOpacity>
+      <Text style={[styles.timeValue, { color: colors.text }]}>{value}</Text>
+      <TouchableOpacity onPress={onDown} style={[styles.timeStep, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]} hitSlop={6}>
+        <ChevronDown size={16} color={colors.primary} />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 export default function AddTransaction() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -51,30 +65,51 @@ export default function AddTransaction() {
   const [picker, setPicker] = useState<null | 'account' | 'toAccount' | 'category'>(null);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [pickerDate, setPickerDate] = useState(new Date());
+  const [pickerDate, setPickerDate] = useState(new Date()); // working date + time
+  const [viewDate, setViewDate] = useState(new Date());      // visible month
 
   const openDatePicker = () => {
-    setPickerDate(new Date(date));
+    const d = new Date(date);
+    setPickerDate(d);
+    setViewDate(d);
     setShowDatePicker(true);
   };
 
-  const onSelectDate = (selected: Date) => {
+  // Tap a calendar day: keep the currently-edited time, swap the date.
+  const onSelectDay = (selected: Date) => {
     const updated = new Date(selected);
-    updated.setHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
-    setDate(updated);
-    setShowDatePicker(false);
+    updated.setHours(pickerDate.getHours(), pickerDate.getMinutes(), 0, 0);
+    setPickerDate(updated);
   };
 
-  const selectToday = () => {
-    const today = new Date();
-    today.setHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
-    setDate(today);
+  // Adjust hours/minutes on the working datetime (wraps around).
+  const bumpTime = (field: 'h' | 'm', delta: number) => {
+    const d = new Date(pickerDate);
+    if (field === 'h') d.setHours((d.getHours() + delta + 24) % 24);
+    else d.setMinutes((d.getMinutes() + delta + 60) % 60);
+    setPickerDate(d);
+  };
+
+  const toggleAmPm = () => {
+    const d = new Date(pickerDate);
+    d.setHours((d.getHours() + 12) % 24);
+    setPickerDate(d);
+  };
+
+  const setNow = () => {
+    const now = new Date();
+    setPickerDate(now);
+    setViewDate(now);
+  };
+
+  const confirmDateTime = () => {
+    setDate(new Date(pickerDate));
     setShowDatePicker(false);
   };
 
   const calendarDays = useMemo(() => {
-    const year = pickerDate.getFullYear();
-    const month = pickerDate.getMonth();
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
     const firstDayIndex = new Date(year, month, 1).getDay();
     const totalDays = new Date(year, month + 1, 0).getDate();
     const prevTotalDays = new Date(year, month, 0).getDate();
@@ -107,7 +142,7 @@ export default function AddTransaction() {
     }
     
     return days;
-  }, [pickerDate]);
+  }, [viewDate]);
 
   const shiftMonthLocal = (d: Date, delta: number) => {
     const n = new Date(d);
@@ -231,6 +266,12 @@ export default function AddTransaction() {
 
   const accentColor = mode === 'expense' ? colors.red : mode === 'income' ? colors.income : colors.primary;
 
+  // 12-hour time parts for the picker
+  const ph24 = pickerDate.getHours();
+  const ph12 = ph24 % 12 === 0 ? 12 : ph24 % 12;
+  const pmm = String(pickerDate.getMinutes()).padStart(2, '0');
+  const pampm = ph24 < 12 ? 'AM' : 'PM';
+
   return (
     <GlassBackground>
       <SafeAreaView style={{ flex: 1 }}>
@@ -255,11 +296,11 @@ export default function AddTransaction() {
                     key={m}
                     testID={`mode-${m}`}
                     onPress={() => setMode(m)}
-                    style={[styles.tab, active && { backgroundColor: colors.primary }]}
+                    style={[styles.tab, active && { backgroundColor: colors.accentFill }]}
                     activeOpacity={0.85}
                   >
-                    <Ico size={16} color={active ? colors.bg : colors.primary} />
-                    <Text style={[styles.tabText, { color: active ? colors.bg : colors.primary }]}>{m[0].toUpperCase() + m.slice(1)}</Text>
+                    <Ico size={16} color={active ? colors.accentOn : colors.textMuted} />
+                    <Text style={[styles.tabText, { color: active ? colors.accentOn : colors.textMuted }]}>{m[0].toUpperCase() + m.slice(1)}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -347,15 +388,16 @@ export default function AddTransaction() {
                   if (k === 'date') {
                     return (
                       <TouchableOpacity key={k} style={[styles.key, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]} onPress={openDatePicker}>
-                        <Calendar size={18} color={colors.primary} />
-                        <Text style={[styles.keyText, { color: colors.primary, fontSize: 12, marginTop: 2 }]}>{date.toLocaleDateString(undefined, { month: 'short', day: '2-digit' })}</Text>
+                        <Calendar size={16} color={colors.primary} />
+                        <Text style={[styles.keyText, { color: colors.primary, fontSize: 11, marginTop: 1 }]}>{date.toLocaleDateString(undefined, { month: 'short', day: '2-digit' })}</Text>
+                        <Text style={[styles.keyText, { color: colors.textMuted, fontSize: 10 }]}>{date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</Text>
                       </TouchableOpacity>
                     );
                   }
                   if (k === 'save') {
                     return (
-                      <TouchableOpacity key={k} testID="keypad-save" style={[styles.key, { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={save} activeOpacity={0.85}>
-                        <Check size={26} color={colors.bg} />
+                      <TouchableOpacity key={k} testID="keypad-save" style={[styles.key, { backgroundColor: colors.accentFill, borderColor: colors.accentFill }]} onPress={save} activeOpacity={0.85}>
+                        <Check size={26} color={colors.accentOn} />
                       </TouchableOpacity>
                     );
                   }
@@ -380,7 +422,7 @@ export default function AddTransaction() {
         {picker && (
           <Pressable style={[styles.backdrop, { backgroundColor: colors.overlay }]} onPress={() => setPicker(null)}>
             <Pressable onPress={(e) => e.stopPropagation()}>
-              <GlassCard style={styles.sheet} radius={RADIUS.xl} intensity={80}>
+              <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Text style={[styles.sheetTitle, { color: colors.primary }]}>
                   {picker === 'account' ? 'Select account' : picker === 'toAccount' ? 'Transfer to' : 'Select category'}
                 </Text>
@@ -411,7 +453,7 @@ export default function AddTransaction() {
                   }}
                   style={{ maxHeight: 400 }}
                 />
-              </GlassCard>
+              </View>
             </Pressable>
           </Pressable>
         )}
@@ -420,15 +462,15 @@ export default function AddTransaction() {
           <Modal visible={showDatePicker} transparent animationType="fade" onRequestClose={() => setShowDatePicker(false)}>
             <View style={styles.pickerBackdrop}>
               <Pressable style={StyleSheet.absoluteFillObject} onPress={() => setShowDatePicker(false)} />
-              <GlassCard style={styles.calendarCard} radius={RADIUS.xl} strong>
+              <View style={[styles.calendarCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.calendarHeader}>
-                  <TouchableOpacity onPress={() => setPickerDate(shiftMonthLocal(pickerDate, -1))} style={styles.calNavBtn}>
+                  <TouchableOpacity onPress={() => setViewDate(shiftMonthLocal(viewDate, -1))} style={styles.calNavBtn}>
                     <ChevronLeft size={20} color={colors.primary} />
                   </TouchableOpacity>
                   <Text style={[styles.calendarTitle, { color: colors.primary }]}>
-                    {monthLabel(pickerDate)}
+                    {monthLabel(viewDate)}
                   </Text>
-                  <TouchableOpacity onPress={() => setPickerDate(shiftMonthLocal(pickerDate, 1))} style={styles.calNavBtn}>
+                  <TouchableOpacity onPress={() => setViewDate(shiftMonthLocal(viewDate, 1))} style={styles.calNavBtn}>
                     <ChevronRight size={20} color={colors.primary} />
                   </TouchableOpacity>
                 </View>
@@ -443,31 +485,31 @@ export default function AddTransaction() {
 
                 <View style={styles.daysGrid}>
                   {calendarDays.map((d, index) => {
-                    const isSelected = d.date.getDate() === date.getDate() && 
-                                       d.date.getMonth() === date.getMonth() && 
-                                       d.date.getFullYear() === date.getFullYear();
-                    const isToday = d.date.getDate() === new Date().getDate() && 
-                                    d.date.getMonth() === new Date().getMonth() && 
+                    const isSelected = d.date.getDate() === pickerDate.getDate() &&
+                                       d.date.getMonth() === pickerDate.getMonth() &&
+                                       d.date.getFullYear() === pickerDate.getFullYear();
+                    const isToday = d.date.getDate() === new Date().getDate() &&
+                                    d.date.getMonth() === new Date().getMonth() &&
                                     d.date.getFullYear() === new Date().getFullYear();
                     return (
                       <TouchableOpacity
                         key={index}
                         style={styles.dayCell}
-                        onPress={() => onSelectDate(d.date)}
+                        onPress={() => onSelectDay(d.date)}
                       >
                         <View
                           style={[
                             styles.dayCellInner,
-                            isSelected && { backgroundColor: colors.primary },
-                            isToday && !isSelected && { borderWidth: 1, borderColor: colors.glassBorder }
+                            isSelected && { backgroundColor: colors.accentFill },
+                            isToday && !isSelected && { borderWidth: 1, borderColor: colors.accent }
                           ]}
                         >
                           <Text
                             style={[
                               styles.dayCellText,
                               { color: d.isCurrentMonth ? colors.text : colors.textDim },
-                              isSelected && { color: colors.bg, ...FONT.bold },
-                              isToday && !isSelected && { color: colors.primary }
+                              isSelected && { color: colors.accentOn, ...FONT.bold },
+                              isToday && !isSelected && { color: colors.accent }
                             ]}
                           >
                             {d.date.getDate()}
@@ -478,15 +520,44 @@ export default function AddTransaction() {
                   })}
                 </View>
 
+                {/* Time editor */}
+                <View style={[styles.timeRow, { borderTopColor: colors.glassBorder }]}>
+                  <View style={styles.timeLabelWrap}>
+                    <Time size={16} color={colors.textMuted} />
+                    <Text style={[styles.timeLabel, { color: colors.textMuted }]}>Time</Text>
+                  </View>
+                  <View style={styles.timeControls}>
+                    <TimeUnit
+                      value={String(ph12)}
+                      onUp={() => bumpTime('h', 1)}
+                      onDown={() => bumpTime('h', -1)}
+                      colors={colors}
+                    />
+                    <Text style={[styles.timeColon, { color: colors.text }]}>:</Text>
+                    <TimeUnit
+                      value={pmm}
+                      onUp={() => bumpTime('m', 1)}
+                      onDown={() => bumpTime('m', -1)}
+                      colors={colors}
+                    />
+                    <TouchableOpacity onPress={toggleAmPm} style={[styles.ampmBtn, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]}>
+                      <Text style={[styles.ampmText, { color: colors.text }]}>{pampm}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
                 <View style={styles.calendarFooter}>
                   <TouchableOpacity onPress={() => setShowDatePicker(false)} style={[styles.calBtn, { backgroundColor: colors.keyBg, borderColor: colors.glassBorder }]}>
                     <Text style={[styles.calBtnText, { color: colors.text }]}>Cancel</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={selectToday} style={[styles.calBtn, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]}>
-                    <Text style={[styles.calBtnText, { color: colors.primary }]}>Today</Text>
+                  <TouchableOpacity onPress={setNow} style={[styles.calBtn, { backgroundColor: colors.keyAction, borderColor: colors.glassBorder }]}>
+                    <Text style={[styles.calBtnText, { color: colors.primary }]}>Now</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={confirmDateTime} style={[styles.calBtn, { backgroundColor: colors.accentFill, borderColor: colors.accentFill }]}>
+                    <Text style={[styles.calBtnText, { color: colors.accentOn }]}>Save</Text>
                   </TouchableOpacity>
                 </View>
-              </GlassCard>
+              </View>
             </View>
           </Modal>
         )}
@@ -526,6 +597,13 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     padding: SPACE.lg,
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
   },
   calendarHeader: {
     flexDirection: 'row',
@@ -577,6 +655,38 @@ const styles = StyleSheet.create({
     fontSize: 13,
     ...FONT.semibold,
   },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: SPACE.md,
+    paddingTop: SPACE.md,
+    borderTopWidth: 1,
+  },
+  timeLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  timeLabel: { fontSize: 14, ...FONT.semibold },
+  timeControls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  timeUnit: { alignItems: 'center', gap: 4 },
+  timeStep: {
+    width: 38,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeValue: { fontSize: 18, minWidth: 30, textAlign: 'center', ...FONT.monoSemibold },
+  timeColon: { fontSize: 18, ...FONT.monoSemibold, marginHorizontal: 2 },
+  ampmBtn: {
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 4,
+  },
+  ampmText: { fontSize: 14, ...FONT.bold },
   calendarFooter: {
     flexDirection: 'row',
     gap: 12,
@@ -595,7 +705,7 @@ const styles = StyleSheet.create({
     ...FONT.bold,
   },
   backdrop: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end' },
-  sheet: { padding: SPACE.lg, marginHorizontal: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  sheet: { padding: SPACE.lg, marginHorizontal: 0, borderTopLeftRadius: RADIUS.xl, borderTopRightRadius: RADIUS.xl, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderWidth: 1 },
   sheetTitle: { fontSize: 16, ...FONT.headingBold, marginBottom: 12, paddingHorizontal: 6 },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 6 },
   pickerName: { fontSize: 15, ...FONT.semibold },

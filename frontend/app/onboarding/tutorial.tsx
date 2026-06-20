@@ -75,8 +75,8 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5 },
   dotActive: { width: 24 },
   footer: { flexDirection: 'row', padding: SPACE.xl, gap: 12, alignItems: 'center' },
-  ghost: { paddingVertical: 14, paddingHorizontal: 16 },
+  ghost: { height: 56, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   ghostText: { fontSize: 16, ...FONT.semibold },
-  cta: { flex: 1, borderRadius: RADIUS.pill, paddingVertical: 18, paddingHorizontal: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, shadowOpacity: 0.4, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-  ctaText: { fontSize: 18, ...FONT.bold },
+  cta: { flex: 1, height: 56, borderRadius: RADIUS.pill, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  ctaText: { fontSize: 17, ...FONT.bold },
 });
