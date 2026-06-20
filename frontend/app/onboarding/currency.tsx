@@ -87,9 +87,9 @@ const styles = StyleSheet.create({
   sep: { height: 1, marginHorizontal: SPACE.md },
   footer: { padding: SPACE.xl },
   cta: {
+    height: 56,
     borderRadius: RADIUS.pill,
-    paddingVertical: 16,
-    paddingHorizontal: 28,
+    paddingHorizontal: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -99,5 +99,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 8,
   },
-  ctaText: { fontSize: 18, ...FONT.bold },
+  ctaText: { fontSize: 17, ...FONT.bold },
 });

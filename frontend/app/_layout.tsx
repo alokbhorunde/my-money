@@ -11,10 +11,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { ThemeProvider, useTheme } from '../src/ThemeContext';
 import { setupNotifications } from '../src/notifications';
 import * as Notifications from 'expo-notifications';
-import { Linking } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Prevent auto hide until fonts load
+// Prevent auto hide until fonts load + initial route is decided (see index.tsx)
 SplashScreen.preventAutoHideAsync();
 
 // Configure notifications behavior
@@ -25,65 +23,18 @@ function AppContent() {
   const router = useRouter();
 
   useEffect(() => {
-    // Listener for notification responses (user taps notification or actions)
-    const subscription = Notifications.addNotificationResponseReceivedListener(async (response) => {
+    // Only navigate when the user actually TAPS the reminder notification (or its
+    // "+ Add expense" action). We intentionally do NOT replay
+    // getLastNotificationResponseAsync() on cold start — on Android it returns a
+    // stale response from a previous session and was wrongly opening Add Transaction
+    // on every launch.
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
       const { actionIdentifier } = response;
-      const notificationId = response.notification.request.identifier;
-      
-      try {
-        await AsyncStorage.setItem('last_handled_notification_id', notificationId);
-      } catch (e) {
-        console.error('Failed to save last handled notification ID:', e);
-      }
-
-      const data = response.notification.request.content.data as Record<string, any> | undefined;
-
       if (
         actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER ||
         actionIdentifier === 'add_expense'
       ) {
-        const url = (data?.url as string) || 'myfin://add';
-        Linking.openURL(url).catch((err) => {
-          console.error('Failed to open notification deep link url:', err);
-          router.push('/add-transaction');
-        });
-      }
-    });
-
-    // Check if the app was launched from a notification response (cold start)
-    Notifications.getLastNotificationResponseAsync().then(async (response) => {
-      if (response) {
-        const { actionIdentifier } = response;
-        const notificationId = response.notification.request.identifier;
-
-        // Check if we've already handled this notification
-        try {
-          const lastHandledId = await AsyncStorage.getItem('last_handled_notification_id');
-          if (lastHandledId === notificationId) {
-            return; // Already handled, do not navigate again
-          }
-        } catch (e) {
-          console.error('Failed to read last handled notification ID:', e);
-        }
-
-        const data = response.notification.request.content.data as Record<string, any> | undefined;
-
-        if (
-          actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER ||
-          actionIdentifier === 'add_expense'
-        ) {
-          try {
-            await AsyncStorage.setItem('last_handled_notification_id', notificationId);
-          } catch (e) {
-            console.error('Failed to save last handled notification ID:', e);
-          }
-
-          const url = (data?.url as string) || 'myfin://add';
-          Linking.openURL(url).catch((err) => {
-            console.error('Failed to open launch notification deep link url:', err);
-            router.push('/add-transaction');
-          });
-        }
+        router.push('/add-transaction');
       }
     });
 
@@ -106,9 +57,10 @@ function AppContent() {
           <Stack.Screen name="add-transaction" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
 
           <Stack.Screen name="drawer" options={{ presentation: 'transparentModal', animation: 'fade' }} />
-          <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="settings" options={{ animation: 'slide_from_left' }} />
           <Stack.Screen name="backup-restore" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="export-records" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="help" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="account-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="category-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
           <Stack.Screen name="budget-edit" options={{ presentation: 'transparentModal', animation: 'fade' }} />
@@ -132,12 +84,8 @@ export default function RootLayout() {
     JetBrainsMono_700Bold,
   });
 
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
+  // Keep the native splash visible until fonts are ready AND index.tsx has decided
+  // the initial route — index calls SplashScreen.hideAsync() once it navigates.
   if (!loaded) return null;
 
   return (
