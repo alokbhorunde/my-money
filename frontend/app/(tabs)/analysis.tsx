@@ -15,10 +15,11 @@ import { useTheme } from '../../src/ThemeContext';
 const SW = Dimensions.get('window').width;
 const CHART_W = SW - SPACE.lg * 2 - SPACE.md * 2 - 16;
 
-const DARK_EXP_COLORS = ['#D96B5F', '#E4A87C', '#B8B2A7', '#7A6B80', '#A98D71', '#5E7B7A', '#8C9B88', '#C4816F'];
-const LIGHT_EXP_COLORS = ['#C85A50', '#D3915A', '#A39E93', '#66596A', '#9B8164', '#476361', '#7D8C7A', '#B37060'];
-const DARK_INC_COLORS = ['#4FA27D', '#2F7D5A', '#6BBF96', '#3A9B70', '#8CC9A8', '#5E9B80', '#72B890', '#9AD4B5'];
-const LIGHT_INC_COLORS = ['#3A8B66', '#1A5C40', '#5AAA82', '#2D8060', '#78B89A', '#4D8A6E', '#62A880', '#8AC4A4'];
+// Chart slice palettes drawn from the Ink+Lime category hues (§2).
+const DARK_EXP_COLORS = ['#FF7A66', '#62B6FF', '#F5C451', '#9B8CFF', '#CDF348', '#5E9B80', '#86868C', '#C4816F'];
+const LIGHT_EXP_COLORS = ['#E0654C', '#2F86D6', '#D9961E', '#7C5CE6', '#7A9B1A', '#4D8A6E', '#9A9AA0', '#B37060'];
+const DARK_INC_COLORS = ['#CDF348', '#62B6FF', '#9B8CFF', '#F5C451', '#FF7A66', '#5E9B80', '#86868C', '#72B890'];
+const LIGHT_INC_COLORS = ['#7A9B1A', '#2F86D6', '#7C5CE6', '#D9961E', '#E0654C', '#4D8A6E', '#9A9AA0', '#62A880'];
 
 type Section = 'overview' | 'flow' | 'calendar' | 'accounts';
 
