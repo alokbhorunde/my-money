@@ -2,23 +2,28 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useNavigation } from 'expo-router';
 import { ShieldCheck, ArrowRight, ArrowLeft } from '../../src/components/SmoothIcons';
 import GlassBackground from '../../src/components/GlassBackground';
 import GlassCard from '../../src/components/GlassCard';
 import Brand from '../../src/components/Brand';
 import { RADIUS, SPACE, FONT } from '../../src/theme';
 import { patchSettings } from '../../src/storage';
+import { resetTutorial } from '../../src/components/SpotlightTutorial';
 import { useTheme } from '../../src/ThemeContext';
 
 export default function AnalyticsScreen() {
   const router = useRouter();
+  const navigation = useNavigation<any>();
   const { colors } = useTheme();
   const [agree, setAgree] = useState(true);
 
+  // Final onboarding step → enter the app. Clear the spotlight flag so the
+  // coach-mark guide always runs on first onboard (and again after reset).
   async function next() {
-    await patchSettings({ analyticsEnabled: false });
-    router.push('/onboarding/tutorial');
+    await patchSettings({ analyticsEnabled: false, onboarded: true });
+    await resetTutorial();
+    navigation.reset({ index: 0, routes: [{ name: '(tabs)' }] });
   }
 
   return (
@@ -72,7 +77,7 @@ export default function AnalyticsScreen() {
             disabled={!agree}
             activeOpacity={0.85}
           >
-            <Text style={[styles.ctaText, { color: colors.accentOn }]}>Continue</Text>
+            <Text style={[styles.ctaText, { color: colors.accentOn }]}>Get Started</Text>
             <ArrowRight size={20} color={colors.accentOn} />
           </TouchableOpacity>
         </View>

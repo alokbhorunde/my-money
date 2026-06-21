@@ -52,7 +52,6 @@ function AppContent() {
           <Stack.Screen name="onboarding/currency" />
           <Stack.Screen name="onboarding/reminder" />
           <Stack.Screen name="onboarding/analytics" />
-          <Stack.Screen name="onboarding/tutorial" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="add-transaction" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
 

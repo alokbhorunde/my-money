@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Pressable, FlatList, Platform, KeyboardAvoidingView, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import { X, Check, Calendar, ArrowDownRight, ArrowUpRight, ArrowLeftRight, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Time } from '../src/components/SmoothIcons';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { X, Check, Calendar, ArrowDownRight, ArrowUpRight, ArrowLeftRight, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Time, Plus } from '../src/components/SmoothIcons';
 import { formatMoney, monthLabel } from '../src/utils';
 import GlassBackground from '../src/components/GlassBackground';
 import GlassCard from '../src/components/GlassCard';
@@ -49,9 +49,10 @@ function TimeUnit({ value, onUp, onDown, colors }: { value: string; onUp: () => 
 
 export default function AddTransaction() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, type } = useLocalSearchParams<{ id?: string; type?: string }>();
   const { colors, isDark } = useTheme();
-  const [mode, setMode] = useState<Mode>('expense');
+  const initialMode: Mode = type === 'income' || type === 'transfer' ? type : 'expense';
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -186,6 +187,34 @@ export default function AddTransaction() {
       setCategoryId(first);
     }
   }, [mode, filteredCats, categoryId]);
+
+  // Jump to the category editor; on return, reload and auto-select the new one.
+  const pendingCatRef = useRef(false);
+  const prevCatIdsRef = useRef<string[]>([]);
+
+  function createCategory() {
+    prevCatIdsRef.current = categories.map((c) => c.id);
+    pendingCatRef.current = true;
+    setPicker(null);
+    router.push({ pathname: '/category-edit', params: { defaultType: mode === 'income' ? 'income' : 'expense' } });
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      (async () => {
+        const c = await getCategories();
+        setCategories(c);
+        if (pendingCatRef.current) {
+          pendingCatRef.current = false;
+          const created = c.find((x) => !prevCatIdsRef.current.includes(x.id));
+          if (created) {
+            if (created.type === 'income' || created.type === 'expense') setMode(created.type);
+            setCategoryId(created.id);
+          }
+        }
+      })();
+    }, [])
+  );
 
   const sym = settings?.currencySymbol ?? '$';
   const evaluated = safeEval(expr);
@@ -426,6 +455,14 @@ export default function AddTransaction() {
                 <Text style={[styles.sheetTitle, { color: colors.primary }]}>
                   {picker === 'account' ? 'Select account' : picker === 'toAccount' ? 'Transfer to' : 'Select category'}
                 </Text>
+                {picker === 'category' && (
+                  <TouchableOpacity testID="create-category" style={[styles.pickerRow, styles.createRow, { borderColor: colors.glassBorder }]} onPress={createCategory} activeOpacity={0.85}>
+                    <View style={[styles.createIcon, { backgroundColor: colors.limeDim }]}>
+                      <Plus size={22} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.pickerName, { color: colors.accent }]}>Create new category</Text>
+                  </TouchableOpacity>
+                )}
                 <FlatList
                   data={picker === 'category' ? filteredCats : accounts}
                   keyExtractor={(i: any) => i.id}
@@ -708,6 +745,8 @@ const styles = StyleSheet.create({
   sheet: { padding: SPACE.lg, marginHorizontal: 0, borderTopLeftRadius: RADIUS.xl, borderTopRightRadius: RADIUS.xl, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderWidth: 1 },
   sheetTitle: { fontSize: 16, ...FONT.headingBold, marginBottom: 12, paddingHorizontal: 6 },
   pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 6 },
+  createRow: { borderBottomWidth: 1, marginBottom: 4 },
+  createIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   pickerName: { fontSize: 15, ...FONT.semibold },
   pickerSub: { fontSize: 12, ...FONT.body, marginTop: 2 },
   sep: { height: 1, marginHorizontal: 6 },

@@ -28,6 +28,7 @@ export default function SettingsScreen() {
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [showPeriodDropdown, setShowPeriodDropdown] = useState(false);
   const [showLikeModal, setShowLikeModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     getSettings().then(setSettings);
@@ -110,17 +111,12 @@ export default function SettingsScreen() {
 
   /* ── Delete & Reset ── */
   function reset() {
-    Alert.alert(
-      'Delete & Reset',
-      'This will permanently delete ALL your data including accounts, categories, budgets and transactions. This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete Everything', style: 'destructive',
-          onPress: async () => { await resetAll(); router.replace('/'); },
-        },
-      ],
-    );
+    setShowResetModal(true);
+  }
+  async function confirmReset() {
+    setShowResetModal(false);
+    await resetAll();
+    router.replace('/');
   }
 
   /* ── Application actions ── */
@@ -388,6 +384,30 @@ export default function SettingsScreen() {
 
             <TouchableOpacity onPress={() => setShowLikeModal(false)} activeOpacity={0.7} style={styles.likeGhost}>
               <Text style={[styles.likeGhostText, { color: colors.textDim }]}>Not now</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Themed "Delete & Reset" confirmation */}
+      <Modal visible={showResetModal} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setShowResetModal(false)}>
+        <Pressable style={[styles.likeBackdrop, { backgroundColor: colors.overlay }]} onPress={() => setShowResetModal(false)}>
+          <Pressable onPress={(e) => e.stopPropagation()} style={[styles.likeCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={[styles.likeIconWrap, { backgroundColor: colors.coralDim }]}>
+              <Trash2 size={28} color={colors.coral} />
+            </View>
+            <Text style={[styles.likeTitle, { color: colors.text }]}>Delete & Reset</Text>
+            <Text style={[styles.likeBody, { color: colors.textMuted }]}>
+              This permanently deletes ALL your data — accounts, categories, budgets and transactions. This can&apos;t be undone.
+            </Text>
+
+            <TouchableOpacity onPress={confirmReset} activeOpacity={0.85} style={[styles.likePrimary, { backgroundColor: colors.coral }]}>
+              <Trash2 size={18} color="#FFFFFF" />
+              <Text style={[styles.likePrimaryText, { color: '#FFFFFF' }]}>Delete everything</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => setShowResetModal(false)} activeOpacity={0.85} style={[styles.likeSecondary, { backgroundColor: colors.keyAction, borderColor: colors.border }]}>
+              <Text style={[styles.likeSecondaryText, { color: colors.text }]}>Cancel</Text>
             </TouchableOpacity>
           </Pressable>
         </Pressable>
