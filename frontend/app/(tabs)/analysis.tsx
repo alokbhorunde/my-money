@@ -133,7 +133,7 @@ export default function AnalysisScreen() {
 
   const flowColor = tab === 'expense' ? colors.red : colors.income;
   const compact = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n)));
-  const goAdd = () => router.push('/add-transaction');
+  const goAdd = () => router.push({ pathname: '/add-transaction', params: { type: tab } });
 
   return (
     <GlassBackground>

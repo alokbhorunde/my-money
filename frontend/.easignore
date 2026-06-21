@@ -9,6 +9,7 @@ expo-env.d.ts
 
 # Native build directories and caches (Crucial to prevent locked file errors during EAS upload)
 android/.gradle/
+**/.gradle/
 android/app/build/
 android/build/
 android/local.properties

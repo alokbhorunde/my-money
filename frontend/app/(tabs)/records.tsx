@@ -77,9 +77,13 @@ export default function RecordsScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
+      // Delay opening the spotlight so it mounts AFTER the navigation transition
+      // settles (a Modal opened mid-transition is silently dropped on Android).
+      let timer: ReturnType<typeof setTimeout> | undefined;
       shouldShowTutorial().then((show) => {
-        if (show) setShowTutorial(true);
+        if (show) timer = setTimeout(() => setShowTutorial(true), 650);
       });
+      return () => { if (timer) clearTimeout(timer); };
     }, [load])
   );
 
